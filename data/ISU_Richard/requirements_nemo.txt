@@ -1,0 +1,25 @@
+# Базовые зависимости для swagger_main_nemo.py
+numpy>=1.20.0
+scipy>=1.7.0
+requests>=2.25.0
+
+# Обработка аудио
+# noisereduce>=2.0.0  # опционально для шумоподавления
+
+# NVIDIA NeMo для диаризации
+# nemo_toolkit[asr]>=1.20.0
+
+# PyTorch (требуется для NeMo)
+# torch>=2.0.0
+# torchaudio>=2.0.0
+
+# Сохранение результатов в Excel
+pandas>=1.3.0
+openpyxl>=3.0.0
+
+# Примечания:
+# 1. noisereduce опционален - нужен только для --denoise
+# 2. NeMo и PyTorch закомментированы т.к. могут требовать специфичной установки
+# 3. Для GPU: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+# 4. Для CPU: pip install torch torchvision torchaudio
+# 5. Затем: pip install nemo_toolkit[asr]

@@ -1,0 +1,2193 @@
+[
+    {
+        "assignment_id": "32418400-5de7-42f5-82d0-afa8385d54f9",
+        "end_date": "2026-12-17T17:59:32.380678+03:00",
+        "file_name": "major_hall_session_2_part_5.json",
+        "item_id": "76e6d540-bfe4-4b24-8492-a41b85cccb90",
+        "item_type": "data",
+        "marker_id": "525f4070-bfe3-4f6d-ae47-6da6276fbb0d",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "fio": [
+                {
+                    "text": "Диму Джани",
+                    "position": {
+                        "start": 1544,
+                        "finish": 1554
+                    }
+                },
+                {
+                    "text": "Умар",
+                    "position": {
+                        "start": 3977,
+                        "finish": 3981
+                    }
+                },
+                {
+                    "text": "Бехнам",
+                    "position": {
+                        "start": 4279,
+                        "finish": 4285
+                    }
+                },
+                {
+                    "text": "Дима Джани",
+                    "position": {
+                        "start": 5410,
+                        "finish": 5420
+                    }
+                },
+                {
+                    "text": "Дмитрий",
+                    "position": {
+                        "start": 5524,
+                        "finish": 5531
+                    }
+                },
+                {
+                    "text": "Дима",
+                    "position": {
+                        "start": 5533,
+                        "finish": 5537
+                    }
+                }
+            ],
+            "miss": [
+                {
+                    "text": "один из отец",
+                    "position": {
+                        "start": 965,
+                        "finish": 977
+                    }
+                },
+                {
+                    "text": "капитуля",
+                    "position": {
+                        "start": 2214,
+                        "finish": 2222
+                    }
+                },
+                {
+                    "text": "исламский",
+                    "position": {
+                        "start": 4827,
+                        "finish": 4836
+                    }
+                },
+                {
+                    "text": "этих",
+                    "position": {
+                        "start": 5853,
+                        "finish": 5857
+                    }
+                }
+            ],
+            "name": [
+                {
+                    "text": "Эмиратах",
+                    "position": {
+                        "start": 264,
+                        "finish": 272
+                    }
+                },
+                {
+                    "text": "Саудовской Аравии",
+                    "position": {
+                        "start": 277,
+                        "finish": 294
+                    }
+                },
+                {
+                    "text": "Малайзии",
+                    "position": {
+                        "start": 418,
+                        "finish": 426
+                    }
+                },
+                {
+                    "text": "MAVCAP",
+                    "position": {
+                        "start": 437,
+                        "finish": 443
+                    }
+                },
+                {
+                    "text": "MAVCAP",
+                    "position": {
+                        "start": 455,
+                        "finish": 461
+                    }
+                },
+                {
+                    "text": "Wa’ed",
+                    "position": {
+                        "start": 646,
+                        "finish": 651
+                    }
+                },
+                {
+                    "text": "Saudi Aramco",
+                    "position": {
+                        "start": 664,
+                        "finish": 676
+                    }
+                },
+                {
+                    "text": "Wahed",
+                    "position": {
+                        "start": 731,
+                        "finish": 736
+                    }
+                },
+                {
+                    "text": "Petronas Ventures",
+                    "position": {
+                        "start": 774,
+                        "finish": 791
+                    }
+                },
+                {
+                    "text": "Китайской Народной Республики",
+                    "position": {
+                        "start": 1668,
+                        "finish": 1697
+                    }
+                },
+                {
+                    "text": "ИИ",
+                    "position": {
+                        "start": 2025,
+                        "finish": 2027
+                    }
+                },
+                {
+                    "text": "ИИ",
+                    "position": {
+                        "start": 2066,
+                        "finish": 2068
+                    }
+                },
+                {
+                    "text": "ИИ",
+                    "position": {
+                        "start": 2302,
+                        "finish": 2304
+                    }
+                },
+                {
+                    "text": "ChatGPT",
+                    "position": {
+                        "start": 2396,
+                        "finish": 2403
+                    }
+                },
+                {
+                    "text": "ИИ",
+                    "position": {
+                        "start": 2428,
+                        "finish": 2430
+                    }
+                },
+                {
+                    "text": "PayZakat",
+                    "position": {
+                        "start": 3189,
+                        "finish": 3197
+                    }
+                },
+                {
+                    "text": "Сбербанку",
+                    "position": {
+                        "start": 3246,
+                        "finish": 3255
+                    }
+                },
+                {
+                    "text": "Халяль BNPL",
+                    "position": {
+                        "start": 3872,
+                        "finish": 3883
+                    }
+                },
+                {
+                    "text": "Турции",
+                    "position": {
+                        "start": 3991,
+                        "finish": 3997
+                    }
+                },
+                {
+                    "text": "Сбера",
+                    "position": {
+                        "start": 4311,
+                        "finish": 4316
+                    }
+                },
+                {
+                    "text": "Fasset",
+                    "position": {
+                        "start": 4356,
+                        "finish": 4362
+                    }
+                },
+                {
+                    "text": "DigiWaqf",
+                    "position": {
+                        "start": 4473,
+                        "finish": 4481
+                    }
+                },
+                {
+                    "text": "DigiWaqf",
+                    "position": {
+                        "start": 4614,
+                        "finish": 4622
+                    }
+                },
+                {
+                    "text": "Ozon",
+                    "position": {
+                        "start": 4952,
+                        "finish": 4956
+                    }
+                },
+                {
+                    "text": "Wildberries",
+                    "position": {
+                        "start": 4962,
+                        "finish": 4973
+                    }
+                },
+                {
+                    "text": "AAOIF",
+                    "position": {
+                        "start": 5098,
+                        "finish": 5103
+                    }
+                },
+                {
+                    "text": "Fair Finance",
+                    "position": {
+                        "start": 5153,
+                        "finish": 5165
+                    }
+                },
+                {
+                    "text": "«Ас-Салям»",
+                    "position": {
+                        "start": 5209,
+                        "finish": 5219
+                    }
+                },
+                {
+                    "text": "Казани",
+                    "position": {
+                        "start": 5223,
+                        "finish": 5229
+                    }
+                }
+            ],
+            "text": "...и везде. Капитал найдёт себе дорогу. Он есть. В мире его много. Просто нужно показать ему правильное направление, куда идти. Вот. У нас в этом получается в исламском рынке эрзац-венчурный капитал. Эрзац. Вот. Первое — это вот государственные гранты. Их много в Эмиратах и в Саудовской Аравии для финтеков начинающих. Причём это замечательная вещь — их отдавать не нужно. Это просто грант. Государственное соучастие Малайзии — это вот MAVCAP, например. MAVCAP напрямую не даёт деньги, но они дают, стартапам, они дают деньги фондам, которые уже дают деньги стартапам. То есть оно финансируется государством. Корпоративные висишки, например вот Wa’ed — это дочка Saudi Aramco, они дали первые там нереально большие деньги для вот Wahed, наш потенциальный юникорн, то есть. Petronas Ventures, то есть они очень активно участвуют в исламском корпоративном венчур-кэпитале. Краудфандинг — это вообще новая идея, классная. Вот, смотрите. Краудфандинг у нас давно. Вот один из отец один из отцов-основателей краудфандинга... Когда вот вы как инвестор вот хотите вложить тысячу долларов и смотрите на двадцать-двадцать пять проектов. А зачем? Если вы, например, не квалифицированный, если вы там инженер талантливый или астроном, проще вложить деньги через краудфандинг-фонд, где там специально обученные люди, которые владеют всеми методами, найдут эту компанию и заработают вам больше денег. Поэтому вот этот висишный фонд — идея более новая, но она интересная. Ну и, конечно, конвенциональные фонды. Это вот обыкновенные фонды, я уже говорил про Диму Джани, который будет выступать. У него почти всё финансирование конвенциональное. Это вот слова одного из великих глав Китайской Народной Республики, то что неважно, кошка красная, в смысле чёрная или белая, главное, что она ловит мышей. И так оно, в принципе, и есть. А вот теперь самый интересный слайд. Это чтобы просто не быть очень скучным. Это что будет популярно или что популярно для венчурных капиталистов в этом и следующем году. Вообще первое — это просто добавьте ИИ. Даже если ваша секретарша использует ИИ, чтобы, не знаю, заказать билеты или найти там маршрут, то добавьте это. Это вот как девяностые годы. Любая компания добавляла \".com\" в конце, и капитуля... капитализация росла на пятьдесят процентов overnight. Здесь просто добавьте ИИ. Неважно. Если вы ещё не делаете, вы будете его делать через неделю, поставите там платный ChatGPT, и у вас уже компания с ИИ. Вот. Это это маст. Без этого нельзя. Самый вот интересный момент, что сейчас становится популярным в этом году и будет особенно популярным в следующем, — это вот \"Islamic Business as a Service\". То есть многие банки, компании хотят открывать исламские окна, но это очень трудоёмкий процесс. И если сделать платформу, вот именно \"Islamic Business as a Service\", это будет очень популярно. Вот я уже думаю, что, наверное, в августе начну этим заниматься. Вот. Знаете, здесь получился слайд у нас по-английски — retirement app. То есть у нас практически нет приложений, которые помогают пенсионерам, которые хотят соблюдать шариат, их возможности для инвестиций. Закят-инстолмент, закят в рассрочку. В принципе, это может быть абоминация, но я бывший директор PayZakat, и мы хотели это... тот апп, который мы продали Сбербанку в свое время. Закят-инстолмент — это не значит, что платить закят ежемесячно. Вы платите один раз в год, так как положено. Но у нас многие люди живут от зарплаты до зарплаты. Поэтому вот когда нужно платить закят, денег нет. Так вот это просто аппка с аккаунтом, где вы просто ежемесячно собираете деньги на будущую выплату закята. Идея... Аудит для шариат-бордов. Просто маст. У нас просто сейчас диспропорционально борды диктуют фаундерам, как вести, как управлять компанией. Если вот делать при помощи искусственного интеллекта как аудит-платформу, чтобы участвовал и фаундер, и мог как-то контролировать борд... Халяль BNPL — это вот тема такая достаточно устойчивая. Private market sukuk issuance — это вот что брат Умар делает в Турции. Вот для небольших... Понимаете, когда каждый гараж сможет выпустить сукук, и соседи выкупят его, и он будет приносить там, не знаю, профит-маржин будет двенадцать процентов, — это будет замечательно для всех. Токенизация: токенизированный сукук, токенизированный real assets. Вот Бехнам, бывший глава исламского Сбера, вот сейчас этим занимается в компании Fasset. Это демократизация исламских финансов. То есть мы этим выгодно отличаемся от конвенциональных братьев наших. DigiWaqf — это тоже моя дочка. Это вакф... Обычно вакф деньги отправляет куда? Либо в религиозное образование, либо на строительство мечети. DigiWaqf отправляет деньги в виде грантов исламским интрапренерам. Что вот, ребят, деньги отдавать не нужно, работайте. Sharia contract review очень необходимо, потому что многие считают, что это сложно, это нет, исламский, ой, искусственный интеллект с этим согласен. И вот Merchan Client Finance Marketplace. Давайте, вот слушайте, для Ozon, для Wildberries сделать просто элементарно исламский опцион для финансирования, выплата в рассрочку и так далее беспроцентная. Ну такафул и AAOIFI, я опущу... Вот, и здесь я представляю компанию Fair Finance, вот эстонско-дубайскую, и группу компаний «Ас-Салям» из Казани. Всё, спасибо. Спасибо большое. Да, тут столько информации, тут надо переварить и подумать. Я здесь. Да, спасибо большое. Следующий спикер, которого вы сегодня анонсировали, — это Дима Джани. Добрый день, вы как слышно? Как у вас дела? На связи? Yes, I can hear you very well. Can you hear me? Дмитрий. Дима, скажите, пожалуйста, у меня вот есть ощущение, что те проблемы и те тренды, которые сегодня озвучены, они понятны и на другом конце мира. Я думаю, что многое вам откликается, ну и хотелось бы традиционный вопрос тоже: вы считаете, что исламские финансы сложнее продвигаются, сложнее запускаются, чем обычные, либо этих таких проблем у вас нету? Спасибо. Слушаем вас. Thank you for the question. It’s an honor to be invited, although it’s unfortunate I couldn’t be there, since my name is so typical over there and my grandfather used to be the ambassador there as well a long time ago. So, inshallah, I can be there in person in the future. So to answer your question, I have a deck ready and am willing to happily go through it, just to share our journey as well. So can you please go to the first page? Yes. Yes. Yeah, just go to the... Sorry. Yeah, so basically, I think when we talk about the Islamic finance, and especially on the tech side, because it moves so fast and it can scale so much. So the core of what we build on Islamic finance, it’s all about ethics. That’s very similar, I’m sure, with Brother Umar when he made ethics... I’m sure ethics is a very important component of this industry. And depending on how we go about it, it can scale or the bad things can go down very quickly. So for the opening, I would just put this like the most important fintech conversation of this decade isn’t about technology, it’s about ethics. And I’ve seen it live in Indonesia, once one of the most, one of the hottest fintech market in the world, and now it’s very different. And I’m happy to share more about it. Next slide, please. So this is the kind of like a loop where a lot of fintechs coming out there and disrupting the market where usually the regulations are looser than the banking system. So we see predatory credits, high APRs, the pricing, data exploitation, gambling mechanics inside finance, inside gamification of an app, and the unbanked obviously stay unbanked. So we’ve seen a lot of these things with the conventional fintech, and I think us, the Islamic fintech players, are supposed to operate in total opposite of these things. So this is the ethics that kind of like come outside. But at the same time, there is another ethics also, which is arguably probably more destructive, which is the way the startup entrepreneurs manage their money, growing their startup, being honest and transparent, and being accountable on the operations. We’ve seen a lot of cases on this, and I think that’s interesting on our journey because as we grow our business, as we transform, as we pivot, our neighbors, our competitors are actually in under a lot of problem.                           ",
+            "filler": [
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 128,
+                        "finish": 131
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 207,
+                        "finish": 210
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 225,
+                        "finish": 228
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 433,
+                        "finish": 436
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 727,
+                        "finish": 730
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 920,
+                        "finish": 923
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 961,
+                        "finish": 964
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 1027,
+                        "finish": 1030
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 1047,
+                        "finish": 1050
+                    }
+                },
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 1459,
+                        "finish": 1461
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 1502,
+                        "finish": 1505
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 1635,
+                        "finish": 1638
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 1820,
+                        "finish": 1823
+                    }
+                },
+                {
+                    "text": "там",
+                    "position": {
+                        "start": 2112,
+                        "finish": 2115
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 2146,
+                        "finish": 2149
+                    }
+                },
+                {
+                    "text": "там",
+                    "position": {
+                        "start": 2384,
+                        "finish": 2387
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 2432,
+                        "finish": 2435
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 2475,
+                        "finish": 2478
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 2590,
+                        "finish": 2593
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 2749,
+                        "finish": 2752
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 2820,
+                        "finish": 2823
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 2885,
+                        "finish": 2888
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 3439,
+                        "finish": 3442
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 3739,
+                        "finish": 3742
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 3890,
+                        "finish": 3893
+                    }
+                },
+                {
+                    "text": "там",
+                    "position": {
+                        "start": 4117,
+                        "finish": 4120
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 4275,
+                        "finish": 4278
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 4685,
+                        "finish": 4688
+                    }
+                },
+                {
+                    "text": "ой",
+                    "position": {
+                        "start": 4838,
+                        "finish": 4840
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 4934,
+                        "finish": 4937
+                    }
+                },
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 5085,
+                        "finish": 5087
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 5117,
+                        "finish": 5120
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 5167,
+                        "finish": 5170
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 5567,
+                        "finish": 5570
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 5714,
+                        "finish": 5716
+                    }
+                }
+            ],
+            "repeat": [
+                {
+                    "text": "это",
+                    "position": {
+                        "start": 2441,
+                        "finish": 2444
+                    }
+                }
+            ],
+            "comment": "В речи спикера используется профессиональный англоязычный сленг и адаптированные заимствования (например, висишки, юникорн и т.д.) - сохранены дословно и в основном записаны кириллицей как нарицательные термины (помимо крупных вкраплений, у которых нет аналогов на русском языке) ",
+            "time_lang_en": [
+                {
+                    "text": "Yes, I can hear you very well. Can you hear me?",
+                    "audio": {
+                        "start": 336.989897329298,
+                        "finish": 339.7953608939682
+                    },
+                    "position": {
+                        "start": 5440,
+                        "finish": 5487
+                    }
+                },
+                {
+                    "text": "Thank you for the question. It’s an honor to be invited, although it’s unfortunate I couldn’t be there, since my name is so typical over there and my grandfather used to be the ambassador there as well a long time ago. So, inshallah, I can be there in person in the future. So to answer your question, I have a deck ready and am willing to happily go through it, just to share our journey as well. So can you please go to the first page? Yes. Yes. Yeah, just go to the... Sorry. Yeah, so basically, I think when we talk about the Islamic finance, and especially on the tech side, because it moves so fast and it can scale so much. So the core of what we build on Islamic finance, it’s all about ethics. That’s very similar, I’m sure, with Brother Umar when he made ethics... I’m sure ethics is a very important component of this industry. And depending on how we go about it, it can scale or the bad things can go down very quickly. So for the opening, I would just put this like the most important fintech conversation of this decade isn’t about technology, it’s about ethics. And I’ve seen it live in Indonesia, once one of the most, one of the hottest fintech market in the world, and now it’s very different. And I’m happy to share more about it. Next slide, please. So this is the kind of like a loop where a lot of fintechs coming out there and disrupting the market where usually the regulations are looser than the banking system. So we see predatory credits, high APRs, the pricing, data exploitation, gambling mechanics inside finance, inside gamification of an app, and the unbanked obviously stay unbanked. So we’ve seen a lot of these things with the conventional fintech, and I think us, the Islamic fintech players, are supposed to operate in total opposite of these things. So this is the ethics that kind of like come outside. But at the same time, there is another ethics also, which is arguably probably more destructive, which is the way the startup entrepreneurs manage their money, growing their startup, being honest and transparent, and being accountable on the operations. We’ve seen a lot of cases on this, and I think that’s interesting on our journey because as we grow our business, as we transform, as we pivot, our neighbors, our competitors are actually in under a lot of problem.",
+                    "audio": {
+                        "start": 377.10226309786253,
+                        "finish": 589.824
+                    },
+                    "position": {
+                        "start": 5869,
+                        "finish": 8181
+                    }
+                }
+            ]
+        },
+        "start_date": "2026-12-17T17:12:22.418122+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-17T17:59:32.380678+03:00",
+        "accepted_at": "2026-12-17T17:59:32.380678+03:00",
+        "started_at": "2026-12-17T17:12:22.418122+03:00",
+        "datetime": "2026-12-17T17:59:32.380678+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "774362a5-c709-4f1f-9dcf-62b67d143626",
+        "end_date": "2026-12-17T18:12:24.433522+03:00",
+        "file_name": "major_hall_session_2_part_2.json",
+        "item_id": "a6ca0254-a3f6-46bb-9dd4-4db0baf74e3a",
+        "item_type": "data",
+        "marker_id": "d51b7a87-d6be-4b0a-929a-ef5c5ebc4ae0",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "fio": [
+                {
+                    "text": "Руслан",
+                    "position": {
+                        "start": 2922,
+                        "finish": 2928
+                    }
+                },
+                {
+                    "text": "Умар",
+                    "position": {
+                        "start": 4815,
+                        "finish": 4819
+                    }
+                },
+                {
+                    "text": "Умар",
+                    "position": {
+                        "start": 5145,
+                        "finish": 5149
+                    }
+                }
+            ],
+            "miss": [
+                {
+                    "text": "тех самых, скажем",
+                    "position": {
+                        "start": 404,
+                        "finish": 421
+                    }
+                },
+                {
+                    "text": "традициональном",
+                    "position": {
+                        "start": 1863,
+                        "finish": 1878
+                    }
+                }
+            ],
+            "name": [
+                {
+                    "text": "Саудовской Аравии",
+                    "position": {
+                        "start": 170,
+                        "finish": 187
+                    }
+                },
+                {
+                    "text": "финтех",
+                    "position": {
+                        "start": 234,
+                        "finish": 240
+                    }
+                },
+                {
+                    "text": "финтеха",
+                    "position": {
+                        "start": 464,
+                        "finish": 471
+                    }
+                },
+                {
+                    "text": "финтех-инструментами",
+                    "position": {
+                        "start": 710,
+                        "finish": 730
+                    }
+                },
+                {
+                    "text": "финтеха",
+                    "position": {
+                        "start": 797,
+                        "finish": 804
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 1064,
+                        "finish": 1070
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 1256,
+                        "finish": 1262
+                    }
+                },
+                {
+                    "text": "\"Сбер\"",
+                    "position": {
+                        "start": 1337,
+                        "finish": 1343
+                    }
+                },
+                {
+                    "text": "\"Т-банк\"",
+                    "position": {
+                        "start": 1349,
+                        "finish": 1357
+                    }
+                },
+                {
+                    "text": "финтеха",
+                    "position": {
+                        "start": 2063,
+                        "finish": 2070
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 2736,
+                        "finish": 2742
+                    }
+                },
+                {
+                    "text": "мурабахе",
+                    "position": {
+                        "start": 2901,
+                        "finish": 2909
+                    }
+                },
+                {
+                    "text": "финтех-инструментами",
+                    "position": {
+                        "start": 3130,
+                        "finish": 3150
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 3237,
+                        "finish": 3243
+                    }
+                },
+                {
+                    "text": "финтех-финансирования",
+                    "position": {
+                        "start": 4446,
+                        "finish": 4467
+                    }
+                },
+                {
+                    "text": "финтеха",
+                    "position": {
+                        "start": 4556,
+                        "finish": 4563
+                    }
+                },
+                {
+                    "text": "финтех-хаб",
+                    "position": {
+                        "start": 4625,
+                        "finish": 4635
+                    }
+                },
+                {
+                    "text": "Ассоциация банков России",
+                    "position": {
+                        "start": 4949,
+                        "finish": 4973
+                    }
+                },
+                {
+                    "text": "финтеху",
+                    "position": {
+                        "start": 5383,
+                        "finish": 5390
+                    }
+                }
+            ],
+            "text": "Количество компаний. Но и в росте привлекаемого капитала по его объемам, в росте подготовки кадров и, что немаловажно, в узкоспециализированных сегментах. То есть подход Саудовской Аравии показал, что можно дифференцировать исламский финтех по более таким конкретным и предметным областям, в которых другие страны пока ещё в развитие не получили. Я бы сразу хотел на это обратить внимание. Вот здесь топ тех самых, скажем, ну, ядро вот этих направлений исламского финтеха — это альтернативное финансирование, это управление благосостоянием, это платёжная система, инфраструктура. То есть, — вот три ключевых направления, которые сегодня интересны не только мусульманам, но и тем, которые пользуются исламскими финтех-инструментами. И они сегодня составляют больше половины всего объёма исламского финтеха от этих двухста миллиардов долларов. То есть, — вот те сегменты, которые сегодня находятся в авангарде. Это те сегменты, на которые сегодня, скорее всего, вот, опять-таки, продолжая ответ на вопрос уважаемого модератора, на который стоит обратить внимание, в России. Это — альтернативное финансирование, это — управление своим капиталом, сбережениями, накоплениями, — это вопросы транзакций. И мы сегодня видим те же самые, например, банки, которые в России сегодня представляют уже, в принципе, экосистемы финансовые, — это тот же \"Сбер\", это \"Т-банк\", — они предлагают точечно такие услуги, ну, в части, например, транзакций, то есть карта с дозволенным, грубо говоря, возможностью оплаты. Это — накопления, это — различные фонды, паевые инвестиционные фонды, которые также позволяют по нормам ислама вкладывать свои деньги, не теряя их от обесценивания инфляции. То есть, вот, сегодня мы видим такой подход. Если посмотреть на то, что мешает и глобальному рынку развиваться, и что, наоборот, является катализатором, то первое место — это капитал. Как и в традициональном, традиционном подходе, то есть если нет инвестиций, если нет причём стабильного потока инвестиций — ни разового, — мы разово можем поддержать какую-то инициативу, стартап у исламского финтеха; если дальше не будет посевных инвестиций или систематических вложений, то этот контракт, скорее всего, просто затухнет, и нужен полноценный действующий механизм, прозрачный механизм, когда можно получать эти деньги и дальше их масштабировать, увеличивая капитализацию, приращивая доход, и таким образом инструмент будет развиваться всё больше. Первое место — это, конечно, инвестиции. Второе место — это комплаенс. Мы часто с этим сталкиваемся, и сегодня эксперимент по партнёрскому финансированию сталкивается с этим, где стандарты. Две тысячи двадцать шестой год на дворе, прошло три с половиной года с момента запуска эксперимента партнёрского финансирования в России. Стандартов до сих пор нет. Но это не значит, что ничего не делается, — мы сейчас как раз и разрабатываем эти стандарты, сейчас на очереди первый стандарт по мурабахе. Я надеюсь, Руслан, мы ближайшие несколько месяцев его добьём. И, вот, этот вопрос комплаенса, он уже какое-то решение будет иметь. Ну и дальше — грамотность: это не только грамотность самих тех кадров, которые стоят за финтех-инструментами, это грамотность и потребителей. Опять-таки возвращаясь к исламскому финансированию в России. До сих пор многие думают, что если это исламский банкинг, — он только для мусульман. Но это очень глубокое заблуждение, — им могут пользоваться все, кто угодно: и атеисты, и христиане, главное, те услуги, которые оказываются, должны быть в рамках установленных границ, а кто занимается потреблением этих услуг, — значения особого здесь не имеет, главное, чтобы и вложения были дозволенными. Это очень важный момент с точки зрения именно такой финансовой и цифровой, что немаловажно, грамотности, тоже то, о чём я говорил в начале. Ну, географический масштаб, барьер, то есть это установление определённых границ, чаще всего это юрисдикции. Здесь вопросы, конечно, гармонизации, верификации тех продуктов, которые в одних странах были применимы, но по определённым причинам они неприменимы в других. То есть здесь ограничение действует с точки зрения права и масштаба. Ну, и пятое — это стоимость клиента, имеется в виду ту возможность, которую может себе позволить клиент пользоваться теми услугами. Драйверы, в принципе, они зеркальны барьерам, но немножко в другом порядке находятся. Данный рейтинг составлен за последние пять лет путём опросов сотен компаний, которые действуют в рамках исламского финтех-финансирования. Ну и, завершая как бы выступление, — модель конкурентноспособной экосистемы исламского финтеха, когда все блоки в сочетании позволяют формировать исламский финтех-хаб, где каждый потребитель может найти удовлетворение тех потребностей, которые сегодня им движут. Ну, на этом, в принципе, у меня всё. Да, спасибо большое за полный ответ. Спасибо. Умар, я только хотел добавить, что благодаря, если говорить про шариатские стандарты, благодаря тому, что к этому подключилась сейчас Ассоциация банков России, эта работа стала эффективно двигаться. Нам надо отдать должное, поэтому я думаю, у нас остались считанные дни для того, чтобы эту работу закончить. По первым стандартам. Умар, вопрос к вам. Спасибо большое, что приехали. На самом деле большая честь эксперта такого уровня принимать, и, как вот сейчас предыдущий спикер нам сказал, что вы всё-таки в лидерах, вы в лидерах по исламским финансам, по исламскому финтеху, расскажите, в чём секрет, и от меня ещё короткий такой вопрос, пользуясь служебным положением, хочется спросить: я часто слышу из разных регионов, с разных стран, что исламские финансы всегда идут так и знаете как тяжеловато немножко. Как-то надо их подталкивать, какой-то, какой-то момент надо. То есть нет такого резкого взлёта. Действительно ли, вот, ваш опыт подсказывает, что это так? И поделитесь вашими секретами, мы тоже хотим выбиться в лидеры. Thank you for the question. If I capture the question uh properly, it's about uh Islamic financing and fintech is grooving but not growing very fast, and I think the question was what insights can I share or propose to help uh the industry to move faster. So maybe I'll start — I have a short I have one slide to share when when the timing is suitable, just you know we can we can talk about that. But maybe I'll start with a bit of an introduction. So my name is uh Omar Munshi, I'm Singaporean based in Malaysia, and uh I've been in fintech for thirteen years. I think a long time — in twenty fourteen I founded the first one of the first few Islamic crowdfunding or crowd investment platforms, and for the next ten years after that we will focused on launching new platforms, gaining licenses in different parts of the world. So we are what is called a venture builder for about a decade, and in that period we went through a lot of ups and downs because the industry was very much in its infancy in the early stages, and it's never easy to start something from scratch. Well Hamdulah today we can see, as you saw from the presentation earlier, that there is growth, there is a lot more potential that has not been realized. Today for the past two and a half years I've moved to the other side of the table as an investor, so we have a venture capital fund, a halal or Islamic venture capital fund that supports and invests in early stage startups from around the world, with the concentration on Southeast Asia, which is Malaysia, Singapore and Indonesia, especially Indonesia. So I have a lot to share about this question, but I'll try and uh focus on a few key points. Before I dive in, I also want to set the context for fintech for Islamic finance in general — it's a very, very broad topic. So my space, my experience and the insights I will share is focused on what I call the challenge of fintechs, because fintechs — you have the incumbent, the big institutions who are traditional financial institutions going into fintech, and some of them become really big, really influential, very, very successful, and then there are the challengers, the startups, meaning these are companies that start from scratch or from zero with no legacy, with no baggage, with no history — is something fresh and new, and usually there are very disruptive or very innovative in nature.",
+            "filler": [
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 423,
+                        "finish": 425
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 960,
+                        "finish": 963
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 1398,
+                        "finish": 1400
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 1680,
+                        "finish": 1683
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 2976,
+                        "finish": 2979
+                    }
+                },
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 4113,
+                        "finish": 4115
+                    }
+                },
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 4469,
+                        "finish": 4471
+                    }
+                },
+                {
+                    "text": "как бы",
+                    "position": {
+                        "start": 4484,
+                        "finish": 4490
+                    }
+                },
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 4732,
+                        "finish": 4734
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 5265,
+                        "finish": 5268
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 5741,
+                        "finish": 5744
+                    }
+                }
+            ],
+            "repeat": [
+                {
+                    "text": "какой-то",
+                    "position": {
+                        "start": 5666,
+                        "finish": 5674
+                    }
+                }
+            ],
+            "comment": "",
+            "time_lang_en": [
+                {
+                    "text": "Thank you for the question. If I capture the question uh properly, it's about uh Islamic financing and fintech is grooving but not growing very fast, and I think the question was what insights can I share or propose to help uh the industry to move faster. So maybe I'll start — I have a short I have one slide to share when when the timing is suitable, just you know we can we can talk about that. But maybe I'll start with a bit of an introduction. So my name is uh Omar Munshi, I'm Singaporean based in Malaysia, and uh I've been in fintech for thirteen years. I think a long time — in twenty fourteen I founded the first one of the first few Islamic crowdfunding or crowd investment platforms, and for the next ten years after that we will focused on launching new platforms, gaining licenses in different parts of the world. So we are what is called a venture builder for about a decade, and in that period we went through a lot of ups and downs because the industry was very much in its infancy in the early stages, and it's never easy to start something from scratch. Well Hamdulah today we can see, as you saw from the presentation earlier, that there is growth, there is a lot more potential that has not been realized. Today for the past two and a half years I've moved to the other side of the table as an investor, so we have a venture capital fund, a halal or Islamic venture capital fund that supports and invests in early stage startups from around the world, with the concentration on Southeast Asia, which is Malaysia, Singapore and Indonesia, especially Indonesia. So I have a lot to share about this question, but I'll try and uh focus on a few key points. Before I dive in, I also want to set the context for fintech for Islamic finance in general — it's a very, very broad topic. So my space, my experience and the insights I will share is focused on what I call the challenge of fintechs, because fintechs — you have the incumbent, the big institutions who are traditional financial institutions going into fintech, and some of them become really big, really influential, very, very successful, and then there are the challengers, the startups, meaning these are companies that start from scratch or from zero with no legacy, with no baggage, with no history — is something fresh and new, and usually there are very disruptive uh or very innovative in nature.",
+                    "audio": {
+                        "start": 393.5147132392695,
+                        "finish": 589.6304546223907
+                    },
+                    "position": {
+                        "start": 5803,
+                        "finish": 8183
+                    }
+                }
+            ]
+        },
+        "start_date": "2026-12-17T17:11:48.115278+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-17T18:12:24.433522+03:00",
+        "accepted_at": "2026-12-17T18:12:24.433522+03:00",
+        "started_at": "2026-12-17T17:11:48.115278+03:00",
+        "datetime": "2026-12-17T18:12:24.433522+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "b35ee3b6-b55c-4117-9a60-72910f76a7a4",
+        "end_date": "2026-12-17T18:34:17.868346+03:00",
+        "file_name": "major_hall_session_3_part_9.json",
+        "item_id": "8cde910a-fe84-423d-916b-16d371f5cc15",
+        "item_type": "data",
+        "marker_id": "79602106-d0c9-4295-870b-180061471210",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "miss": [
+                {
+                    "text": "мяшо",
+                    "position": {
+                        "start": 1111,
+                        "finish": 1115
+                    }
+                }
+            ],
+            "name": [
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 206,
+                        "finish": 212
+                    }
+                },
+                {
+                    "text": "Саудовская Аравия",
+                    "position": {
+                        "start": 1002,
+                        "finish": 1019
+                    }
+                },
+                {
+                    "text": "Индонезию",
+                    "position": {
+                        "start": 1177,
+                        "finish": 1186
+                    }
+                },
+                {
+                    "text": "Малайзию",
+                    "position": {
+                        "start": 1243,
+                        "finish": 1251
+                    }
+                },
+                {
+                    "text": "Персидский залив",
+                    "position": {
+                        "start": 1512,
+                        "finish": 1528
+                    }
+                },
+                {
+                    "text": "Персидском заливе",
+                    "position": {
+                        "start": 1550,
+                        "finish": 1567
+                    }
+                },
+                {
+                    "text": "Азию",
+                    "position": {
+                        "start": 1585,
+                        "finish": 1589
+                    }
+                },
+                {
+                    "text": "Татарстане",
+                    "position": {
+                        "start": 1695,
+                        "finish": 1705
+                    }
+                },
+                {
+                    "text": "Российская Федерация",
+                    "position": {
+                        "start": 2768,
+                        "finish": 2788
+                    }
+                },
+                {
+                    "text": "Казахстане",
+                    "position": {
+                        "start": 2989,
+                        "finish": 2999
+                    }
+                },
+                {
+                    "text": "SMIIC",
+                    "position": {
+                        "start": 3024,
+                        "finish": 3029
+                    }
+                },
+                {
+                    "text": "SMIIC",
+                    "position": {
+                        "start": 3109,
+                        "finish": 3114
+                    }
+                },
+                {
+                    "text": "ISO",
+                    "position": {
+                        "start": 3412,
+                        "finish": 3415
+                    }
+                },
+                {
+                    "text": "ISO",
+                    "position": {
+                        "start": 3429,
+                        "finish": 3432
+                    }
+                },
+                {
+                    "text": "ДНК",
+                    "position": {
+                        "start": 4965,
+                        "finish": 4968
+                    }
+                },
+                {
+                    "text": "Индии",
+                    "position": {
+                        "start": 4971,
+                        "finish": 4976
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 6125,
+                        "finish": 6131
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 6280,
+                        "finish": 6286
+                    }
+                },
+                {
+                    "text": "Татарстане",
+                    "position": {
+                        "start": 6324,
+                        "finish": 6334
+                    }
+                },
+                {
+                    "text": "ГОСТ",
+                    "position": {
+                        "start": 6778,
+                        "finish": 6782
+                    }
+                },
+                {
+                    "text": "Коран",
+                    "position": {
+                        "start": 7478,
+                        "finish": 7483
+                    }
+                },
+                {
+                    "text": "Персидского залива",
+                    "position": {
+                        "start": 9486,
+                        "finish": 9504
+                    }
+                }
+            ],
+            "text": "Новые. В, буквально, две тысячи двадцать пятом году были у нас, получается, утверждены новые критерии аккредитации для органов по сертификации халяль. Мы находимся в историческом моменте. Впервые в истории России появилось такое понятие, как «орган по сертификации халяль». Это не орган по сертификации продукции, у которого есть стандарты халяль в области работы. Это полноценная отдельная структура со своими критериями, свойствами, требованиями и со своими экспертами, которые эту структуру контролируют. В большей или меньшей степени как органика, так и халяль, они учитывают, конечно, международный опыт. Без этого никак. Мы должны экспортировать свою продукцию, мы должны развивать свой рынок, мы не можем делать это в вакууме. Однако у халяля есть отличие. Если мы говорим о законодательстве ряда стран, здесь вот как раз об этом чуть подальше будет, ряд стран имеет таможенные требования с точки зрения наличия обязательного сертификата халяль при ввозе ряда категорий продукции. Ну, например, Саудовская Аравия, да, далеко ходить не нужно. У них есть, обязательно, законодательные требования: завозишь мяшо, мясо — имей сертификат халяль. Завозишь, условно, желатин в Индонезию — имей сертификат халяль. Завозишь, не знаю, ферменты в Малайзию, хотя обычно они нам их завозят, да, как показывает практика, — имей сертификат халяль. Но для того, чтобы этот сертификат халяль иметь, нужно иметь аккредитацию в этом государстве, и в этом плане халяль, конечно, чуть построже, потому что хочешь поставлять в Персидский залив — аккредитовывайся в Персидском заливе, хочешь возить в Азию — аккредитовывайся в каждом государстве отдельно. И это большая уникальная работа, которая ведется как в Татарстане, так и в других регионах нашей большой необъятной страны. Как и у халяля, так и у органики есть профильные технические комитеты. Это тоже прекрасно, потому что есть возможность разрабатывать требования, которые будут понятны не только для нас, как для мусульман. Я, как представитель ислама, Альхамдулиллах, милость Всевышнего! Я могу своему брату мусульманину донести, что такое халяль. Возможно, мне даже не придется этого делать, потому что он и так это знает. Но как объяснить, что такое халяль человеку, который не погружен в это и не обязан быть в это погружен в принципе? Вот это вопрос, как раз таки, которым занимаются технические комитеты и большое спасибо тем коллегам, которые в свое время принимали участие в его становлении и в старте его работы. Значит, как и у органики, так и у халяля, есть международные технические комитеты, это говорит о том, что мы работаем в паре с нашими международными коллегами, и мы стараемся гармонизировать наши российские стандарты со стандартами соседних стран. Опять-таки, опыт Комитета халяль говорит о том, что, Российская Федерация, естественно, учитывает мнение в стандартизации халяль коллег из международного технического комитета пятьсот пятьдесят шесть, которые, например, разрабатывают свои национальные стандарты, условно, в Казахстане на основании стандартов SMIIC. Некоторые положения российских стандартов халяль буквально цитируют стандарты SMIIC. Естественно, учитывая наши местные особенности. И там, и там, нужны профильные эксперты со специфическим образованием, которые должны соответствовать всем требованиям и критериям. И там, и там, система сертификации, что в халяле, что в органике, естественно, базируется на требованиях стандартов ISO, в частности ISO семнадцать ноль шестьдесят пять, нам всем любимый и знакомый. Но что же отличает халяль и органику? Дело в том, что с точки зрения смысла мы не можем взять и заменить стандарт органику на халяль или стандарт халяль на органику, мы не можем прийти к человеку, который стремится потреблять органическую продукцию, прийти к нему с халялем и сказать: «Дорогой, пожалуйста, употребляй». Так не получится. Мы не придем в мечеть к мусульманину с органической продукцией, по умолчанию считая, что она халяль, и мы не будем просить его ее употреблять. Это не взаимозаменяемые понятия, это разные сути, это о разном, но тем не менее, как мы увидим в дальнейшем, эти стандарты между собой все-таки в одном месте, по моему личному мнению, пересекаются, и мы можем эту точку роста использовать. Обязательно, значит, наличие аккредитации по международным стандартам для экспорта, да, мы в халяль для того, чтобы экспортировать — обязательно аккредитовываемся, я об этом уже упомянул. Разница в цене ошибки для производителя — это социальный фактор. Представим ситуацию: какой-нибудь органический производитель нарушил требования, произвел неорганическую продукцию, допустим, нашли, там, пестициды или следы антибиотиков, и так далее. Кто пойдет, ну, условно, бастовать, разбираться с этим производителем? Государство, естественно, да, а из потребителей? Ну, согласитесь, таких энтузиастов будет немного. Однако любой человек, который, может быть, даже и не погружен в тему халяля, наверняка сталкивался с новостями из серии: там-то, там-то нашли ДНК с Индии в халяльной колбасе. Сразу — бум-бах! Реакция социальная: куча репостов, комментариев, гневных, причем, да: «Ах, как они могли, такие вот они нехорошие!» Почему? Потому что мы очень дорожим тем, что мы имеем у себя халяль. Это наша ценность, это наш образ жизни. Поэтому и цена социальной ошибки здесь совсем разная. Эксперты по сертификации халяль, в отличие от экспертов по органике, совмещают в себе не только технические компетенции, но и компетенции религиозные. Ты не можешь быть аудитором, если ты не имеешь религиозного образования, если ты не знаешь, что такое стандартный халяль, мы не можем превращать халяль в техническую сертификацию. Это не так. Халяль — был, есть, Иншаллах! Будет оставаться той сертификацией, которая всегда будет идти рука об руку. Техническая составляющая, духовная составляющая, иначе в сертификации халяль, как говорят, в том числе и наши международные коллеги, не будет смысла, если мы эту духовную ценность потеряем. Разница в объемах производства. Естественно, да, вот, сейчас, как коллеги ранее сами упомянули, профильные коллеги, органика на этапе становления халяль уже, все-таки, несколько десятилетий в России развивается, и пока, условно, объемы производства продукции халяль в несколько раз больше, чем объемы производства органической продукции в целом в России. Я имею в виду производство халяль в Татарстане. И, конечно, это влечет разницу в уровне развития инфраструктуры, разницу в количестве предприятий, в количестве, возможно, стандартов, в количестве прецедентов, это тоже нужно учитывать. И, наверное, одна из таких интересных разниц — это разница в сфере применения. Если мы обратим внимание на план национальной стандартизации в области, например, органики, мы увидим, что он так или иначе крутится вокруг продукции: внести изменения в такой ГОСТ, внести, значит, изменения в такой стандарт, разработать требования к такой органической продукции. Если мы посмотрим на халяль, мы увидим, что халяль — это не только продукция, это не только материальное что-то, это и услуги, например: туризм, медицина, это финансовый сектор, это огромный сектор и у халяля вот эта сфера применения — она сильно шире и глубже. К чему же это все нас приводит, да? Какие выводы можно сделать? А можно следующий слайд, пожалуйста? Кажется, мой кликер отказался меня слушать. Ага, ага, все отлично. Халяль и органика, вывод номер один: это не взаимозаменяемый стандарт от слова совсем, но у них есть одна общая точка — это халяль таййиб. Если мы откроем священный Коран и посмотрим аяты, в котором говорится о халяле, мы увидим, что зачастую халяль идет в сочетании с волн-таййиб, переводится как «чистый». Но что такое «чистый», да? Как мы можем дать определение термину «чистый»? Как мы можем переложить этот термин на технические рельсы так, чтобы этот термин был понятен и тем, кто стоит за технологической линей, выпускает продукт и теми, и для тех, кто, собственно, этот продукт разрабатывает? Для светских людей. Халяль таййиб, наверное, по моему личному мнению, это все-таки халяль плюс органика, и мы можем в этом вопросе развиваться. Мы можем требования органики, возможно, не такие строгие, возможно требования зеленого характера, соединить с требованиями халяль, естественно, халяль, взяв за основу, взяв за ту основу, которую нельзя исключать, соедините это требование и дать конкретное значение, конкретные примеры, конкретные характеристики и числовые параметры для понятия «халяль таййиб». И, возможно, возможно, как раз таки в этом направлении наша индустрия в дальнейшем и будет развиваться, когда мы уже базовые подробности полностью закроем, и когда нужно будет давать новый толчок в этой области, наверное, мы пойдем туда, Аллах ва-Ллах! И вывод номер два, что как халяль так и органику всегда между собой, ну, как и, наверное, другие сферы подтверждения соответствия, будет объединять доверие потребителей. Это самое важное в нашей работе. И ключевой вывод, который я хотел бы здесь сделать, доверие потребителя, от чего зависит? От того уровня ответственности, который мы на себя берем. Чем больше мы берем на себя ответственности, тем больше нам доверяют, потому что растет цена нашей ошибки. И в этом контексте я хотел бы предложить, значит, всем заинтересованным лицам обращаться к нам по сотрудничеству, как в области стандартизации, как в области сертификации. Почему? Потому что, слава Богу, Альхамдулиллах, последние два года очень активно развиваемся в вопросах получения международной аккредитации и мы аккредитованы сейчас во всех странах Персидского залива, буквально в прошлом",
+            "filler": [
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 988,
+                        "finish": 990
+                    }
+                },
+                {
+                    "text": "да",
+                    "position": {
+                        "start": 1285,
+                        "finish": 1287
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 2285,
+                        "finish": 2288
+                    }
+                },
+                {
+                    "text": "да",
+                    "position": {
+                        "start": 4299,
+                        "finish": 4301
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 4665,
+                        "finish": 4667
+                    }
+                },
+                {
+                    "text": "да",
+                    "position": {
+                        "start": 4750,
+                        "finish": 4752
+                    }
+                },
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 4773,
+                        "finish": 4775
+                    }
+                },
+                {
+                    "text": "да",
+                    "position": {
+                        "start": 5081,
+                        "finish": 5083
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 5111,
+                        "finish": 5114
+                    }
+                },
+                {
+                    "text": "да, вот,",
+                    "position": {
+                        "start": 5978,
+                        "finish": 5986
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 8742,
+                        "finish": 8744
+                    }
+                }
+            ],
+            "comment": ""
+        },
+        "start_date": "2026-12-17T17:02:43.049409+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-17T18:34:17.868346+03:00",
+        "accepted_at": "2026-12-17T18:34:17.868346+03:00",
+        "started_at": "2026-12-17T17:02:43.049409+03:00",
+        "datetime": "2026-12-17T18:34:17.868346+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "0864b7b3-3543-4ec1-80ff-e042cd519230",
+        "end_date": "2026-12-17T21:32:22.496979+03:00",
+        "file_name": "major_hall_session_2_part_1.json",
+        "item_id": "191bacd3-e19e-4b9e-815f-d14799129446",
+        "item_type": "data",
+        "marker_id": "79602106-d0c9-4295-870b-180061471210",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "fio": [
+                {
+                    "text": "Магомед",
+                    "position": {
+                        "start": 329,
+                        "finish": 336
+                    }
+                }
+            ],
+            "name": [
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 379,
+                        "finish": 385
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 1006,
+                        "finish": 1012
+                    }
+                },
+                {
+                    "text": "IT",
+                    "position": {
+                        "start": 2044,
+                        "finish": 2046
+                    }
+                },
+                {
+                    "text": "IT",
+                    "position": {
+                        "start": 2566,
+                        "finish": 2568
+                    }
+                },
+                {
+                    "text": "P2P",
+                    "position": {
+                        "start": 2791,
+                        "finish": 2794
+                    }
+                },
+                {
+                    "text": "P2P",
+                    "position": {
+                        "start": 5664,
+                        "finish": 5667
+                    }
+                },
+                {
+                    "text": "GCC",
+                    "position": {
+                        "start": 7577,
+                        "finish": 7580
+                    }
+                },
+                {
+                    "text": "Азия",
+                    "position": {
+                        "start": 7596,
+                        "finish": 7600
+                    }
+                },
+                {
+                    "text": "Малайзии",
+                    "position": {
+                        "start": 7933,
+                        "finish": 7941
+                    }
+                },
+                {
+                    "text": "Королевстве Саудовская Аравия",
+                    "position": {
+                        "start": 7944,
+                        "finish": 7973
+                    }
+                },
+                {
+                    "text": "Саудии",
+                    "position": {
+                        "start": 8052,
+                        "finish": 8058
+                    }
+                }
+            ],
+            "text": "Не совсем, но чуть-чуть спокойным, и передаю слово и заодно хочу так наперед задать вопрос. У нас часто говорят, я знаю, что завтра будет панель тоже интересная, часто говорят, что у нас не хватает кадров. Вот тут наша тема, финтех, тоже обнимает эту историю, поскольку это все-таки молодежное направление, у меня вопрос отсюда, Магомед: когда мы увидим какой-то финтех проект в России действительно, который загремит, зазвенит, а может быть, что-то нам мешает? Это вопрос специально тебе задаю, потому что я вижу, какой потенциал в республике. Спасибо. السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ Добрый день, уважаемые участники сессии, добрый день, уважаемый модератор. Я хотел бы начать тогда с ответа на этот вопрос, поскольку имею непрямое отношение к образованию и к разработке образовательных программ именно в области исламского финансирования, исламского банкинга или на стыке двух модель конвенционального и исламского подхода. Я бы ответил так, что одна проблема, когда мы сегодня в России готовим специалистов для индустрии исламского финансирования, которая заключается в дуальности компетенцией. То есть мы должны готовить человека, который заходит на исламский финрынок — это и банкинг, это и страхование, это и лизинг, это и партнерские контракты — мушарака, мудараба, это сукук, — со знанием и того, как устроен классический финансовый рынок, да, какие есть инструменты, какие есть продукты, как работает сегодня классический банк, и у которого есть достаточно хорошие знания, шариат-комплаенса. То есть, который знает, где выстраивать границы дозволенности в совершении тех или иных финансовых контрактов, структурировании продуктов, совершении аудита, контроля, защиты при этом еще и прав потребителей. То есть такой человек, он должен действовать на стыке двух моделей и еще на стыке двух юрисдикций. Если переходить уже конкретно к вопросу касательно финтеха и цифровых технологий, то здесь добавляет еще одна компетенция, то есть человек еще должен хорошо обладать навыками цифровизации, он должен знать рынок IT, он должен знать технологии, которые сегодня действительно востребованы бизнесом и решают конкретные бизнес-проблемы. Поэтому у нас первая задача сегодня сложная, то есть подготовить человека, который на стыке в профессиональной в достаточной мере знает и классический банкинг, и классические финансы, инструменты, рынок, ценные бумаги и знает хорошо исламское финансирование в рамках шариат-комплаенса и принципов в этом плане шариата. И при этом еще мы должны наложить туда конструкцию, цифровизации, информатизации, IT. Это действительно нетривиальная задача. Когда появится конкретный продукт, ну, уже мы видим определенные зачатки, мы видим определенные стартапы в этой области, которые как раз-таки предлагают инструменты онлайн-платформ P2P в рамках шариат-комплаенса и в рамках финансового рынка. Для того, чтобы эта система заработала и, как вы выразились правильно, выстрелила, здесь нужен действительно такой качественный подход и, наверное, подход экосистемный. Это должна быть и среда, это должен быть развитый рынок, это должен быть шариат-комплаенс, это должен быть вопрос решен стандартами в конце-то концов, над которым мы сейчас как раз работаем. То есть здесь очень много таких компонентов, которые вот должны сойтись, и тогда, я думаю, система она заработает уже как полагается. Кадры, инфраструктура, регуляторика, структурирование контрактов, готовность рынка, понимание рынком и потребителями сути данных контрактов и продуктов и принятие их в обществе, что называется. С этим тоже, как мы знаем с вами, существуют определенные вопросы и проблемы. Тогда, я думаю, система заработает так, как полагается. Это мой вот такой ответ. Презентацию. Да, сейчас бы я перешел уже к основному своему докладу, если позвольте включить презентацию. Включите, пожалуйста, презентацию. Да, коллеги, я в продолжение — как раз вопрос был действительно очень хороший в том плане, что он подвел нас к сути экосистемного подхода. И мой доклад в этом плане немного такой вводный, концептуальный с точки зрения сессии и повестки. Вопрос, который следует обсудить, — это именно экосистемная эволюция того рынка финтеха, который исламского финтеха, который сегодня сложился в мире как такой глобальный, скажем, инструмент переводов, цифру тех, вопросов и задач финансового рынка, который сегодня стоят и перед мусульманами, и теми, кто пользуются исламскими финансовыми контрактами. Я бы здесь хотел начать именно с экосистемного подхода, что мы уже начали переходить, вот, исследуя именно глобальные тенденции в исламском финтехе, да и в целом финтехе классическом, мы отходим от фрагментарных, локальных подходов, которые были представлены отдельными контрактами, к экосистеме, которая включает разные уровни, разные контракты, но объединены и подвержены какой-то конкретной логике. Во-первых, рынок развивается стремительно. Исламский финтех оценивается уже около двухстами миллиардами долларов — это данные достоверные двадцать четвертого года. Я думаю, они уже выше, потому что среднегодовой темп прироста тоже колоссальный — двухзначные цифры по приросту. И мы видим, что сегодня исламский финтех развивается в конкретных сегментах. То есть это и те же самые кадры, развитие человеческого капитала — то, о чем вы как раз спросили, для индустрии исламского финансирования и банкинга. Это регуляторика, стандартизация, это надзор, это комплаенс, это та же инфраструктура, которая сегодня необходима. Ну и, естественно, это капиталы финансирования, инвестиции, когда мы уже смотрим на исламский финтех не как какое-то разрозненное представление о каких-то контрактов, там, пусть это будет кроудфандинг или это будет P2P, то мы уже переходим к полноценному такому глобальному экосистемному рынку, и мы видим, динамика просто, действительно, поражает. Единственное, что сразу следует отметить, вот, скажем так, — глобальный такой взрыв в начале сопровождался амбициозными оценками. Если вы посмотрите на график, вы видите, по кривой у нас немножко снижается темп прирост, но при этом объемы растут. И что здесь еще немаловажно — прогнозируемый рост ниже, чем фактический. То есть, если мы рассматриваем теорию экосистем и вообще системный подход применяем к развитию исламского финансирования, мы видим, что рынок он растет, но не теми темпами, которые ожидались, и вот как раз-таки прогнозные мультипликаторы — это отношение прогнозных цифр роста к их реальным — показывает это. Система начинает укореняться. То есть мы начинаем немножко переходить от объемов, мы переходим к качественным характеристикам, потому что чтобы экосистемно развивалось в рамках конкретных стран и юрисдикций, необходимо, чтобы все эти пункты, которые я перечислил на втором слайде, они сошлись. Чтобы стандарты позволяли действовать, а не ограничивали, чтобы был правильный комплайенс, надзоры, контроль, чтобы были те кадры, которые будут работать, структурировать сделки, чтобы был доступ к капиталу, который финансирует эти инициативы и контракты, ну и, естественно, была платформа, инфраструктура, которая позволит это все реализовывать на своих, скажем так, площадках. И здесь мы видим вот эти вот этапы. Если дальше переходить, например, к вопросу лидерства, то отмечается достаточно высокое, ну, наверное, не знаю, насколько корректно этот термин напоминать, но мы здесь видим некоторую монополизацию, высокую концентрацию. Это еще и отличает, кстати, экосистемный подход, то есть сегодня в мире в глобальном рынке финтеха, исламского, мы видим концентрацию капитала, технологий, продуктов именно в определенных, ну, регионах. Естественно, этот GCC, юго-восточная Азия, и мы видим концентрацию топ-десять, топ-пять свыше восьмидесяти-семидесяти процентов, причем концентрация, обратите внимание, она стагнирует, но при этом растет количество компаний. И здесь мы можем рассмотреть вот эту самую географию. И некоторые произошло изменение экосистем. К двадцатым годам годам сформировались экосистемы в Малайзии и Королевстве Саудовская Аравия. И мы видим некоторый был переход. То есть в двадцать третьем году экосистема Саудии вышла на первый план. То есть их подход вот к этим всем пунктам — экосистемам, инфраструктуры, кадры, регуляторика, стандарты — они вышли на тот уровень, который позволил дальше масштабировать бизнес. И не просто в росте",
+            "filler": [
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 206,
+                        "finish": 209
+                    }
+                },
+                {
+                    "text": "да",
+                    "position": {
+                        "start": 1372,
+                        "finish": 1374
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 2645,
+                        "finish": 2647
+                    }
+                },
+                {
+                    "text": "как раз-таки",
+                    "position": {
+                        "start": 2739,
+                        "finish": 2751
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 3265,
+                        "finish": 3268
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 3682,
+                        "finish": 3685
+                    }
+                },
+                {
+                    "text": "Да",
+                    "position": {
+                        "start": 3712,
+                        "finish": 3714
+                    }
+                },
+                {
+                    "text": "Да",
+                    "position": {
+                        "start": 3840,
+                        "finish": 3842
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 4514,
+                        "finish": 4517
+                    }
+                },
+                {
+                    "text": "да",
+                    "position": {
+                        "start": 4577,
+                        "finish": 4579
+                    }
+                },
+                {
+                    "text": "Ну",
+                    "position": {
+                        "start": 5449,
+                        "finish": 5451
+                    }
+                },
+                {
+                    "text": "там",
+                    "position": {
+                        "start": 5616,
+                        "finish": 5619
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 5840,
+                        "finish": 5843
+                    }
+                },
+                {
+                    "text": "вот как раз-таки",
+                    "position": {
+                        "start": 6312,
+                        "finish": 6328
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 6976,
+                        "finish": 6978
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 7116,
+                        "finish": 7119
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 7124,
+                        "finish": 7127
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 7224,
+                        "finish": 7226
+                    }
+                },
+                {
+                    "text": "ну",
+                    "position": {
+                        "start": 7545,
+                        "finish": 7547
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 7813,
+                        "finish": 7816
+                    }
+                },
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 8099,
+                        "finish": 8102
+                    }
+                }
+            ],
+            "comment": "",
+            "time_lang_ar": [
+                {
+                    "text": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+                    "audio": {
+                        "start": 48.8879076863997,
+                        "finish": 51.426373568140114
+                    },
+                    "position": {
+                        "start": 554,
+                        "finish": 608
+                    }
+                }
+            ]
+        },
+        "start_date": "2026-12-17T20:07:34.636622+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-17T21:32:22.496979+03:00",
+        "accepted_at": "2026-12-17T21:32:22.496979+03:00",
+        "started_at": "2026-12-17T20:07:34.636622+03:00",
+        "datetime": "2026-12-17T21:32:22.496979+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "5366b927-8690-4566-bc88-8e51b90927a2",
+        "end_date": "2026-12-18T07:52:44.528591+03:00",
+        "file_name": "major_hall_session_2_part_6.json",
+        "item_id": "64fedcb4-28fc-45e8-b0ca-097286b404e7",
+        "item_type": "data",
+        "marker_id": "31cdca7e-1d2d-4562-b4d9-2702c1b280e3",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "text": "So, it’s indirectly affecting our the trust to the industry, hence to our brand, for example. Next slide, please. Right, in Islam, we have one thousand four hundred year old principles and frameworks that still very much valid today, like the no exploitation of capital, transparency, no speculation, be prudent, aligning incentives between the customers and the capital provider, and redistribution to the neediest, and in terms of Waqf is the productive communal investment to the communal goods. So we have this, and the question is how we with technology translate these principles so that I feel like Islamic finance one point zero, the one before the quote unquote fintech, is still very much early days and copying the way the conventional banks are being run, and now on the fintech side, now we have a chance to actually flip the game, be true to our value, be true to our reason where we to the one thousand four hundred year old framework, right? And with technology, with efficiency in the, I would say, the value chain, I think a lot of these things now is possible and can compete with the conventional finance financial providers. Next slide. Yeah, so basically we feel that Sharia finance is digital ethics encoded. We’re not bolting religion into banking. It’s actually a very fair way to do banking, to manage your money, to conduct a transaction, a joint venture and investment, etcetera. And the tech element would provide the radical transparency and just be true to the value. Next slide. So, this is a bit blurry, but this is our app. So, meet Hijra. We used to be known as Alami, which is one of the pioneer of Sharia compliant peer-to-peer lending platform or crowdlending platform in Indonesia, focusing on SMEs. And now, I mean the next slide will tell our journey, but essentially it’s Sharia native, it’s mobile first, mobile native. Again, like we’re using the Mudarabah deposit, and for financing, since we’re doing a lot of it on SME, we do a lot of Musharakah, short-term and also medium-term in terms of tenor. So, we have around two hundred fifty thousand of customers, and we’ve disbursed more than six hundred million US dollars over the last few years that we’ve been in operations in Indonesia. And we’re still scratching the surface, so we have huge homework to catch up with the dinosaur banking, and we believe, Insha’Allah, is that we can be there. Next slide. Yeah, so this is the journey. In two thousand eighteen we founded the SME financing platform, and during COVID time in two thousand twenty we got the full license of this, and we try to raise money, and to, brother Vladimir mentioned, it’s very tough to find capital equity from, I would say, Islamic focus investors that can understand the value. Even we’re in Indonesia, next door is Malaysia, it’s almost impossible to find that kind of capital back then. Alhamdulillah, now we have Hasan VC, we have few others, but still we need more of those capital as well. So we ended up like going to the typical regional global VCs, if you like, like Golden Gate Ventures, Quona Capital, etcetera. And for the lending capital, we were using both retail and institutions. And for the institutions, Alhamdulillah, we’re also doing Dawah to the likes of IFC, development bank and all of these things, who were saying that: we want work with you, but we need it to be Sharia compliant. So a few years ago, a debt provider from the UK called Lendable were willing to come in with their first Sharia structured transaction to us. We also talked with couple of impact fund, one of them came in to structure in Islamic finance. Now, Alhamdulillah, we started to find...",
+            "comment": "",
+            "time_lang_en": [
+                {
+                    "text": "So, it’s indirectly affecting our the trust to the industry, hence to our brand, for example. Next slide, please. Right, in Islam, we have one thousand four hundred year old principles and frameworks that still very much valid today, like the no exploitation of capital, transparency, no speculation, be prudent, aligning incentives between the customers and the capital provider, and redistribution to the neediest, and in terms of Waqf is the productive communal investment to the communal goods. So we have this, and the question is how we with technology translate these principles so that I feel like Islamic finance one point zero, the one before the quote unquote fintech, is still very much early days and copying the way the conventional banks are being run, and now on the fintech side, now we have a chance to actually flip the game, be true to our value, be true to our reason where we to the one thousand four hundred year old framework, right? And with technology, with efficiency in the, I would say, the value chain, I think a lot of these things now is possible and can compete with the conventional finance financial providers. Next slide. Yeah, so basically we feel that Sharia finance is digital ethics encoded. We’re not bolting religion into banking. It’s actually a very fair way to do banking, to manage your money, to conduct a transaction, a joint venture and investment, etcetera. And the tech element would provide the radical transparency and just be true to the value. Next slide. So, this is a bit blurry, but this is our app. So, meet Hijra. We used to be known as Alami, which is one of the pioneer of Sharia compliant peer-to-peer lending platform or crowdlending platform in Indonesia, focusing on SMEs. And now, I mean the next slide will tell our journey, but essentially it’s Sharia native, it’s mobile first, mobile native. Again, like we’re using the Mudarabah deposit, and for financing, since we’re doing a lot of it on SME, we do a lot of Musharakah, short-term and also medium-term in terms of tenor. So, we have around two hundred fifty thousand of customers, and we’ve disbursed more than six hundred million US dollars over the last few years that we’ve been in operations in Indonesia. And we’re still scratching the surface, so we have huge homework to catch up with the dinosaur banking, and we believe, Insha’Allah, is that we can be there. Next slide. Yeah, so this is the journey. In two thousand eighteen we founded the SME financing platform, and during COVID time in two thousand twenty we got the full license of this, and we try to raise money, and to, brother Vladimir mentioned, it’s very tough to find capital equity from, I would say, Islamic focus investors that can understand the value. Even we’re in Indonesia, next door is Malaysia, it’s almost impossible to find that kind of capital back then. Alhamdulillah, now we have Hasan VC, we have few others, but still we need more of those capital as well. So we ended up like going to the typical regional global VCs, if you like, like Golden Gate Ventures, Quona Capital, etcetera. And for the lending capital, we were using both retail and institutions. And for the institutions, Alhamdulillah, we’re also doing Dawah to the likes of IFC, development bank and all of these things, who were saying that: we want work with you, but we need it to be Sharia compliant. So a few years ago, a debt provider from the UK called Lendable were willing to come in with their first Sharia structured transaction to us. We also talked with couple of impact fund, one of them came in to structure in Islamic finance. Now, Alhamdulillah, we started to find...",
+                    "audio": {
+                        "start": 0,
+                        "finish": 327.68
+                    },
+                    "position": {
+                        "start": 0,
+                        "finish": 3659
+                    }
+                }
+            ]
+        },
+        "start_date": "2026-12-18T06:57:07.226791+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-18T07:52:44.528591+03:00",
+        "accepted_at": "2026-12-18T07:52:44.528591+03:00",
+        "started_at": "2026-12-18T06:57:07.226791+03:00",
+        "datetime": "2026-12-18T07:52:44.528591+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "87047230-1cab-4214-8a20-55e6c61b7b1a",
+        "end_date": "2026-12-18T08:08:12.088803+03:00",
+        "file_name": "major_hall_session_3_part_2.json",
+        "item_id": "902d73ad-efce-481f-80f0-4fffeb0bd6e4",
+        "item_type": "data",
+        "marker_id": "da6a168f-624f-4661-a34c-42fb976cfad9",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "fio": [
+                {
+                    "text": "Аксаков",
+                    "position": {
+                        "start": 3148,
+                        "finish": 3155
+                    }
+                },
+                {
+                    "text": "Киямов",
+                    "position": {
+                        "start": 3157,
+                        "finish": 3163
+                    }
+                },
+                {
+                    "text": "Элик Омарович",
+                    "position": {
+                        "start": 3848,
+                        "finish": 3861
+                    }
+                },
+                {
+                    "text": "Нуриеву Ильшату Габделфартовичу",
+                    "position": {
+                        "start": 4228,
+                        "finish": 4259
+                    }
+                },
+                {
+                    "text": "Рифкат Нургалиевич",
+                    "position": {
+                        "start": 4644,
+                        "finish": 4662
+                    }
+                },
+                {
+                    "text": "Владимир Владимыч Путин",
+                    "position": {
+                        "start": 4982,
+                        "finish": 5005
+                    }
+                },
+                {
+                    "text": "Эдик Омарыч",
+                    "position": {
+                        "start": 7540,
+                        "finish": 7551
+                    }
+                },
+                {
+                    "text": "Ильшат Габделфартович",
+                    "position": {
+                        "start": 8295,
+                        "finish": 8316
+                    }
+                }
+            ],
+            "miss": [
+                {
+                    "text": "бо",
+                    "position": {
+                        "start": 453,
+                        "finish": 455
+                    }
+                },
+                {
+                    "text": "от пор",
+                    "position": {
+                        "start": 1872,
+                        "finish": 1878
+                    }
+                },
+                {
+                    "text": "количес",
+                    "position": {
+                        "start": 2185,
+                        "finish": 2192
+                    }
+                },
+                {
+                    "text": "реги",
+                    "position": {
+                        "start": 2342,
+                        "finish": 2346
+                    }
+                },
+                {
+                    "text": "Уверен, что опыт наших",
+                    "position": {
+                        "start": 2481,
+                        "finish": 2503
+                    }
+                },
+                {
+                    "text": "консуль",
+                    "position": {
+                        "start": 2929,
+                        "finish": 2936
+                    }
+                },
+                {
+                    "text": "нес",
+                    "position": {
+                        "start": 3066,
+                        "finish": 3069
+                    }
+                },
+                {
+                    "text": "и по",
+                    "position": {
+                        "start": 3526,
+                        "finish": 3530
+                    }
+                },
+                {
+                    "text": "и тех",
+                    "position": {
+                        "start": 5552,
+                        "finish": 5557
+                    }
+                },
+                {
+                    "text": "плодоро",
+                    "position": {
+                        "start": 6043,
+                        "finish": 6050
+                    }
+                },
+                {
+                    "text": "Место, вместе это",
+                    "position": {
+                        "start": 6069,
+                        "finish": 6086
+                    }
+                },
+                {
+                    "text": "наши секци",
+                    "position": {
+                        "start": 7927,
+                        "finish": 7937
+                    }
+                },
+                {
+                    "text": "желана",
+                    "position": {
+                        "start": 8226,
+                        "finish": 8232
+                    }
+                }
+            ],
+            "name": [
+                {
+                    "text": "\"Биоэкономика замкнутого цикла, халяль и органика как драйвер инновации\"",
+                    "position": {
+                        "start": 46,
+                        "finish": 118
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 341,
+                        "finish": 347
+                    }
+                },
+                {
+                    "text": "стандарту \"Халяль\" Духовного управления мусульман в Республике Татарстан",
+                    "position": {
+                        "start": 536,
+                        "finish": 608
+                    }
+                },
+                {
+                    "text": "Татарстана",
+                    "position": {
+                        "start": 780,
+                        "finish": 790
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 836,
+                        "finish": 842
+                    }
+                },
+                {
+                    "text": "ОИС",
+                    "position": {
+                        "start": 859,
+                        "finish": 862
+                    }
+                },
+                {
+                    "text": "Объединенных Арабских эрима Эмиратах",
+                    "position": {
+                        "start": 864,
+                        "finish": 900
+                    }
+                },
+                {
+                    "text": "Малайзии",
+                    "position": {
+                        "start": 902,
+                        "finish": 910
+                    }
+                },
+                {
+                    "text": "Индонезии",
+                    "position": {
+                        "start": 912,
+                        "finish": 921
+                    }
+                },
+                {
+                    "text": "Роскачеством",
+                    "position": {
+                        "start": 998,
+                        "finish": 1010
+                    }
+                },
+                {
+                    "text": "ГОСТ Р",
+                    "position": {
+                        "start": 1105,
+                        "finish": 1111
+                    }
+                },
+                {
+                    "text": "JAKIM",
+                    "position": {
+                        "start": 1227,
+                        "finish": 1232
+                    }
+                },
+                {
+                    "text": "ESMA",
+                    "position": {
+                        "start": 1247,
+                        "finish": 1251
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 1274,
+                        "finish": 1280
+                    }
+                },
+                {
+                    "text": "Роскачества",
+                    "position": {
+                        "start": 1399,
+                        "finish": 1410
+                    }
+                },
+                {
+                    "text": "Татарстан",
+                    "position": {
+                        "start": 1513,
+                        "finish": 1522
+                    }
+                },
+                {
+                    "text": "Международным центром стандатизации и сертификации \"Халяль\"",
+                    "position": {
+                        "start": 1619,
+                        "finish": 1678
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 2052,
+                        "finish": 2058
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 2156,
+                        "finish": 2162
+                    }
+                },
+                {
+                    "text": "Татарстан",
+                    "position": {
+                        "start": 2317,
+                        "finish": 2326
+                    }
+                },
+                {
+                    "text": "Казанском государственном университете",
+                    "position": {
+                        "start": 2745,
+                        "finish": 2783
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 2854,
+                        "finish": 2860
+                    }
+                },
+                {
+                    "text": "\"Луч\"",
+                    "position": {
+                        "start": 3165,
+                        "finish": 3170
+                    }
+                },
+                {
+                    "text": "Казанский государственный аграрный университет",
+                    "position": {
+                        "start": 4115,
+                        "finish": 4161
+                    }
+                },
+                {
+                    "text": "Республике Татарстан",
+                    "position": {
+                        "start": 4164,
+                        "finish": 4184
+                    }
+                },
+                {
+                    "text": "международно экономического форума \"Россия - Исламский мир\"",
+                    "position": {
+                        "start": 4358,
+                        "finish": 4417
+                    }
+                },
+                {
+                    "text": "\"Биоэкономика замкнутого цикла, халяль и органика как драйверы инновации\"",
+                    "position": {
+                        "start": 4460,
+                        "finish": 4533
+                    }
+                },
+                {
+                    "text": "Российской Федерации",
+                    "position": {
+                        "start": 4961,
+                        "finish": 4981
+                    }
+                },
+                {
+                    "text": "\"Биоэкономика для человека\"",
+                    "position": {
+                        "start": 5067,
+                        "finish": 5094
+                    }
+                },
+                {
+                    "text": "Министерства образования и науки Российской Федерации",
+                    "position": {
+                        "start": 6413,
+                        "finish": 6466
+                    }
+                },
+                {
+                    "text": "Министерства сельского хозяйства Российской Федерации",
+                    "position": {
+                        "start": 6484,
+                        "finish": 6537
+                    }
+                },
+                {
+                    "text": "Казанский государственный аграрный унивеситет",
+                    "position": {
+                        "start": 6665,
+                        "finish": 6710
+                    }
+                },
+                {
+                    "text": "Казанском госарственном аграрном униситете",
+                    "position": {
+                        "start": 7435,
+                        "finish": 7477
+                    }
+                },
+                {
+                    "text": "Российской Федерации",
+                    "position": {
+                        "start": 7628,
+                        "finish": 7648
+                    }
+                },
+                {
+                    "text": "Татарстан",
+                    "position": {
+                        "start": 7651,
+                        "finish": 7660
+                    }
+                },
+                {
+                    "text": "Малайзии",
+                    "position": {
+                        "start": 7851,
+                        "finish": 7859
+                    }
+                },
+                {
+                    "text": "Казахстана",
+                    "position": {
+                        "start": 7861,
+                        "finish": 7871
+                    }
+                },
+                {
+                    "text": "Кыргызстана",
+                    "position": {
+                        "start": 7874,
+                        "finish": 7885
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 8190,
+                        "finish": 8196
+                    }
+                },
+                {
+                    "text": "Казанском аграрном государственном университете",
+                    "position": {
+                        "start": 8366,
+                        "finish": 8413
+                    }
+                }
+            ],
+            "text": "Позвольте вас приветствовать на данной сессии \"Биоэкономика замкнутого цикла, халяль и органика как драйвер инновации\". Это для нас не просто тема для дискуссии, это повседневная практически работа, от которой зависит доверие многих миллионов потребителей, и в том числе конкурентоспособность нашей аграрной продукции. Мы одними из первых в России еще в двухтысячных годах начали внедрять добровольную сертификацию халяль. Сегодня в республике работает бо более пятидесяти предприятий, имеющих соответствующий сертификат в соответствии стандарту \"Халяль\" Духовного управления мусульман в Республике Татарстан. Это и крупные птицефабрики, и молокоперерабатывающие предприятия, и производители полуфабрикатов, и многие другие. Мы видим устойчивый рост спроса на халяль продукцию из Татарстана, и вот оно востребовано не только в регионах России, но и в странах ОИС, Объединенных Арабских эрима Эмиратах, Малайзии, Индонезии. Мы активно используем национальные стандарты качества, которые разработаны Роскачеством совместно с бизнесом и научным сообществом. Буквально в прошлом году завершилось актуализация ГОСТ Р продукция халя общее требования, которая синхронизирована с международными нормами, включая стандарты малазийского JAKIM и эмиратского ESMA. Важно, что сегодня в России действует более двадцати региональных органов по сертификации халяль, центр компетенции в области халяльной продукции Роскачества провел аудит более чем трехсот предприятий. Цифровизация и борьба с фальсификатом еще один приоритет. Татарстан участвует в пилотном проекте по внедерению блокчейн прослеживаемости халяль цепочек совместно с Международным центром стандатизации и сертификации \"Халяль\" мы уже протестировали систему маркировки на двух птицеводческих комплексах республики. Результаты показали, что технологии позволяют потребителю буквально по QR-коду увидеть весь путь продукта от пор от кормов и убоя до логистики и прилавка. Это наука против подделок, и мы готовы масштабировать данную практику. Еще одно направление это органическое сельское хозяйство, в России пока находится, скажем так, на начальным этапе, но темпы обнадеживают. Вот, по данным из сельхоз России за последние три года количес количество сертификационных органических производителей выросло в два с половиной раза и составило сто шестьдесят хозяйств. Татарстан, как приватный реги регион, получил право на субсидированную часть затрат по органике. У нас там имеется и свой закон, и правила предоставления субсидий. Уверен, что опыт наших, уверен, что наш опыт и наших соседей сегодня будет представлен здесь также в рамках форума и поможет скорректировать нам подойти к нашим мерам поддержки более, скажем так, правильно и эффективно. Важный пример системной работы создания при Казанском государственном университете регионального центра компетенции органической продукции. Это первый в России сертифицированный центр, который занимается подготовкой аудиторов в консуль консультировании фермеров по переходу на органическое земледелие и сертификацию. Благодаря этой площадке мы имеем на сегодняшний нес несколько действующих фермерских хозяйств и предприятий это, например, фермер Аксаков, Киямов, \"Луч\", органические биосистемы, которые выращивают овощи, зерновые, кормовые культуры без применения каких-либо химических препаратов и пестицидов. Уважаемые коллеги, наша секция не просто обмен мнениями, мы должны выработать конкретные рекомендации, как ускорить внедрение единых стандартов, как снизить барьеры для малых фермеров, желающих работать по халяль и по или по органике перкладаю системный экспорт страны исламского мира. Уверен, что благодаря совместной работе представителей науки и бизнеса регуляторов и зарубежных партнеров мы сможем дать ответы на эти вызовы. Желаю всем содержательных докладов живых дискуссий и практических результатов. Спасибо за работу. Спасибо Элик Омарович за пожелания, я думаю, что нам очень важна данная поддержка, прежде всего, с точки зрения сельхоз производителей, но, однако же не менее важным становятся кадры, подготовка кадров, проведение инициативах научных исследований, и здесь важную роль играет Казанский государственный аграрный университет в Республике Татарстан. Слово представляется ректору университета Нуриеву Ильшату Габделфартовичу, пожалуйста. Добрый день, уважаемые коллеги, дорогие гости. Разрешите поприветствовать участников международно экономического форума \"Россия - Исламский мир\" на нашей сессии, который так и называется \"Биоэкономика замкнутого цикла, халяль и органика как драйверы инновации\". Почему эта тема это не просто модный термин, а стратегический приоритет. Об этом нам рассказал уже уважаемый Рифкат Нургалиевич, более точно не скажешь, поэтому я в своей докладе повторяться не буду. Некоторые задачи перед нами поставил риконварищи, поэтому тоже и эти вопросы я не буду повторять. Позволю себе напомнить важнейший ориентир, всего несколько месяцев назад двадцать пятый февраля двадцать шестого года президент Российской Федерации Владимир Владимыч Путин выступил на форуме будущих технологий. Тема того форума была \"Биоэкономика для человека\", и глава нашего государства сказал прямо: \"В этом году мы приступили к реализация национального проекта по биоэкономике, а также проще у правительства построить долгосрочные видения в национальную стратегию до середины двадцать первого века\". Президент особо подчеркнул, что биоэкономика запускает замкнутые циклы, когда отходы одного производства становятся сырьем для другого, и что это напрямую работает на здоровье нации, продовольственную безопасность и тех и технологический суверенитет. Это для нас с вами очень важно. Это значит, что государство ждет от нас не дискуссии, как было заранее сказано, а конкретных проектов. Где же здесь место халяль и органики? Самое прямое, принципы халяль это не только религиозный аспект, это высочайшие требования к чистоте, этичности производства, уважению к природе. Стандарты органического сельского хозяйства это отказ от химических реагентов о работа с естественными микроорганизмами, восстановление плодоро плодородии почвы. Место, вместе это, вместе это идеальный модель для биоэкономики замкнутого цикла. Именно такие продукты формируют здоровье нации и востребованы на глобальных рынках, особенно в странах исламского мира. Но кто же будет внедрять эти технологии? Конечно же, это кадры, и здесь есть важные события, в соответствии с поручением президента и приказа Министерства образования и науки Российской Федерации, а также письмом Министерства сельского хозяйства Российской Федерации был утвержден перечень ВУЗов, обеспечивающих подготовку кадров для технологического лидерства в области биотехнологии. Наш ВУЗ Казанский государственный аграрный унивеситет вошел в этот список. Более того, среди десяти вузов минсельхоза, которые определены ключевые, мы также имеем место быть. Также наш университет стал головным вузом по разработке новых программ в сфере биотехнологии в сельском хозяйстве, которое он должен представить уже к сентябрю нового учебного года. Что же это нам дает? Мы должны квазировать наши стратегии развития, готовя специалистов на стыке биотехнологии, инженерии, химии, цифровых технологий. Это новые инженерные школы, программа профессионалитет, гранты разных академиков, о которых говорил наш президент. Как говорится, если проще сказать это и трактор, и новые айти решения, это искусственный интеллект, это новые технологии. Чем же мы уже готовы ответить? В Казанском госарственном аграрном униситете создан региональный центр компетенции органической продукции, Эдик Омарыч об этом сказал, мы ведем научную работу по стандартизации халяля и органики Российской Федерации и Татарстан здесь пилотный регион. У нас есть опыт цифровой маркировки и блокчейна для прослеживаемости халяль цепочки. Это прямой ответ на задачу защиты от фальсификата. Мы сотрудничаем с коллегами из Малайзии, Казахстана и Кыргызстана. Уважаемые коллеги, уважаемые участники, наши секци, сегодняшний разговор это мост между наукой, бизнесом и исламскими стандартами качества. Уверен, что совместно мы сможем ответить на вызовы, которые поставил перед нами президент и сделать халяль и органику реальными драйверами инновационной экономики России. Благодарю всех за внимание, желана желаю нам с вами плодотворной работы, спасибо. Благодарим вас Ильшат Габделфартович за важные слова, за важные инициативы, которые в Казанском аграрном государственном университете проводятся. Уважаемые коллеги, мы приступаем с вами непосредственно к работы нашей сессии, порядок регламента",
+            "filler": [
+                {
+                    "text": "вот",
+                    "position": {
+                        "start": 794,
+                        "finish": 797
+                    }
+                },
+                {
+                    "text": "Вот",
+                    "position": {
+                        "start": 2130,
+                        "finish": 2133
+                    }
+                }
+            ],
+            "comment": "4:08.117 - 4:09.049, 5:36.473 - 5:37.669, 8:03.469 - 8:04.010\n неразборчивые слова"
+        },
+        "start_date": "2026-12-18T06:46:46.438347+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-18T08:08:12.088803+03:00",
+        "accepted_at": "2026-12-18T08:08:12.088803+03:00",
+        "started_at": "2026-12-18T06:46:46.438347+03:00",
+        "datetime": "2026-12-18T08:08:12.088803+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "d8c0d746-f33b-4803-a477-47b8241e3079",
+        "end_date": "2026-12-18T09:06:04.062543+03:00",
+        "file_name": "major_hall_session_3_part_5.json",
+        "item_id": "ddccbcd0-d8ab-4355-ad0c-237b0c0e23a5",
+        "item_type": "data",
+        "marker_id": "d51b7a87-d6be-4b0a-929a-ef5c5ebc4ae0",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "name": [
+                {
+                    "text": "блокчейн",
+                    "position": {
+                        "start": 6752,
+                        "finish": 6760
+                    }
+                }
+            ],
+            "text": "The criteria to have to be able to use this insect direct product and also insect as a high value products in terms of palaci depication. So it's practically emerging a new field, and this is what we are doing research on. So first we have to look at the halal. You know the process in the production includes the uh criteria for safety, cleanliness, ethical sourcing. And also absence in the of harm in the insect direct products, so we want to make sure that they are safe basically and also uh we have to assess the insect product. We have to evaluate the species uh if we are using uh crickets or graphs for us, for example, what uh they are wearing conditions processing and contamination risk which is key to hular compliance. Currently we can see these products in the market in Malaysia it's not yet labeled as halal so we want to make sure that all of these safety aspects are being considered collaboration for assurance halal assurance requires a scholars, scientists and certification bodies to work together effectively, which is what our institute also focused on and also we don't want to all because all of these criteria and assessment you know and that we have to conduct but we still want to be innovative we want to do research that supports innovation by ensuring the integrity in consumer trust from early development stages next slide please. Right, so this is an example where in my research we have discovered that in the Singles Behane there's a unique and rare sugar called uh trihadudos. It's a disacchite, but unlike uh other disacrates, these sugars have a benefits like lower glycemic response, and this research has been published in many scientific journals you can look it up. And also we discovered there's also very unique microbiome in distinguished uh the honey microorganism in the stingles be honey which ribe the fermentation and uh also could produce bioactive compounds and we want to look at safety and product stability as well. So in terms of parallel assurance and quality control we study all these so that we can enhance uh the product that are produced from the stimulus beproduct next please. In the terms of the microbiome fermentation and highlight assurance, microbio communities can drive fermentation and enzymatic process that artificial in the insect derive product development there has to be one fermentation standards from the fold by. Ögytet that we have made modern a critical tools such as microbio profiling, metabolomic analysis, so that we can enable science driven halal assurance and also evidence based decision. More than that, we have to incorporate the Halal Governance aspect where. scientific data and the transparency should be strengthened next. Nice áddi case studies of byproducts from insects first we can look at antimicrobial peptides and for example natural insect defense molecules such as sipho fees defense ins and glosocyms and these compounds, these molecules can act as antimicrobes. And because of the issues of the current antibiotic resistance, this can be used as a potential alternative to antibiotics currently are not commercialized yet they're still under development for medical use. For another case study, you can see for enzymatic protein hydrolysis and this compound has been commercialized. It has been found to improve nutrium absorption and applied in animal feed and pet food as you can see in the photo this company is the first company to obtain authorization to commercialize the midwork proteins for dog food in the United States now the research is expanding towards human nutrition and the global insect protein hydroxide markets is currently uh is uh three hundred ninety five million uh USD and expected to reach USD two billion by twenty thirty four next slide. So what are the um in terms of bioecanomic value can look at uh product diversification and also sustainability advantages of insects byproducts? Next slide. Right, so um, how does this byproduct can uh affect function in the close look by your economy? So insights can convert organic waste into valuable proteins, oils, minimize environment impacts in a close loop system. Inside farmings also can be integrated with agriculture and food processing to reduce waste and produce functional compounds. So basically they can increase the value of food and waste food lead to a higher compound with higher value insights by border also can support economic resilience and environmental sustainability by feeding food and industrial value chain other than that insects by system promote ethical sustainability combined environmental ship with halal values and rural development as well next. Other than that, we can see that uh there are diverse applications not just for food purposes, not just functional food or uh nutriceuticals. They can also be applied such uh such as in cosmetic and industrial sectors. You can see here the list can be such as insect protein or the lipids application, chitine, and catosine and anti microbioptides. Het kjentims of economic and sustainability advantages, deshalb farmings offer scalable operations with smaller farms or industrial levels and in Southeast Asia they also a very big large farms in Island currently and other countries are also looking for expanded these industry lower resource requirement also lead to reduced production costs and smaller environmental footprint hala certification can expand the access to rapidly growing global halal markets, enhance economic opportunities once we have set the what are the guidelines for increased by product and accident that the strong sustainability credentials can attract environmentally conscious consumers and strengthen the market positioning next slide we have no more time please want to know it please okay can you do the last slide then that's the last slide. Laste oli to say that the future of insect biotechnology depends on integrating scientific innovations with high integrity and transform a sustainable resource into a globally trusted bioeconomy in terms of future research and developments. It's worth to look at the microbiome science, the enzyme and biocatalyst development bioactive compound that can be produced from insects by products and future product development pathways and post last but not least to integrate the halal aspects into all of these future research. Thank you, thank you very much. Thank you very much. Your report was brilliant and useful for us thank Dr. Mider. Уважаемые коллеги, мы переходим к следующему нашему докладу, не менее важному, мы с вами живем в цифровую эпоху, и поэтому те инструменты, которые сегодня используются в контексте производства халяль-органической продукции, — тоже немаловажны. И тема: \"Цифровая маркировка блокчейн в прослеживаемости халяль-цепочки. Наука против фальсификации\", нам расскажет генеральный директора международного центра стандартизации сертифи...",
+            "comment": "",
+            "time_lang_en": [
+                {
+                    "text": "The criteria to have to be able to use this insect direct product and also insect as a high value products in terms of palaci depication. So it's practically emerging a new field, and this is what we are doing research on. So first we have to look at the halal. You know the process in the production includes the uh criteria for safety, cleanliness, ethical sourcing. And also absence in the of harm in the insect direct products, so we want to make sure that they are safe basically and also uh we have to assess the insect product. We have to evaluate the species uh if we are using uh crickets or graphs for us, for example, what uh they are wearing conditions processing and contamination risk which is key to hular compliance. Currently we can see these products in the market in Malaysia it's not yet labeled as halal so we want to make sure that all of these safety aspects are being considered collaboration for assurance halal assurance requires a scholars, scientists and certification bodies to work together effectively, which is what our institute also focused on and also we don't want to all because all of these criteria and assessment you know and that we have to conduct but we still want to be innovative we want to do research that supports innovation by ensuring the integrity in consumer trust from early development stages next slide please. Right, so this is an example where in my research we have discovered that in the Singles Behane there's a unique and rare sugar called uh trihadudos. It's a disacchite, but unlike uh other disacrates, these sugars have a benefits like lower glycemic response, and this research has been published in many scientific journals you can look it up. And also we discovered there's also very unique microbiome in distinguished uh the honey microorganism in the stingles be honey which ribe the fermentation and uh also could produce bioactive compounds and we want to look at safety and product stability as well. So in terms of parallel assurance and quality control we study all these so that we can enhance uh the product that are produced from the stimulus beproduct next please. In the terms of the microbiome fermentation and highlight assurance, microbio communities can drive fermentation and enzymatic process that artificial in the insect derive product development there has to be one fermentation standards from the fold by. Ögytet that we have made modern a critical tools such as microbio profiling, metabolomic analysis, so that we can enable science driven halal assurance and also evidence based decision. More than that, we have to incorporate the Halal Governance aspect where. scientific data and the transparency should be strengthened next. Nice áddi case studies of byproducts from insects first we can look at antimicrobial peptides and for example natural insect defense molecules such as sipho fees defense ins and glosocyms and these compounds, these molecules can act as antimicrobes. And because of the issues of the current antibiotic resistance, this can be used as a potential alternative to antibiotics currently are not commercialized yet they're still under development for medical use. For another case study, you can see for enzymatic protein hydrolysis and this compound has been commercialized. It has been found to improve nutrium absorption and applied in animal feed and pet food as you can see in the photo this company is the first company to obtain authorization to commercialize the midwork proteins for dog food in the United States now the research is expanding towards human nutrition and the global insect protein hydroxide markets is currently uh is uh three hundred ninety five million uh USD and expected to reach USD two billion by twenty thirty four next slide. So what are the um in terms of bioecanomic value can look at uh product diversification and also sustainability advantages of insects byproducts? Next slide. Right, so um, how does this byproduct can uh affect function in the close look by your economy? So insights can convert organic waste into valuable proteins, oils, minimize environment impacts in a close loop system. Inside farmings also can be integrated with agriculture and food processing to reduce waste and produce functional compounds. So basically they can increase the value of food and waste food lead to a higher compound with higher value insights by border also can support economic resilience and environmental sustainability by feeding food and industrial value chain other than that insects by system promote ethical sustainability combined environmental ship with halal values and rural development as well next. Other than that, we can see that uh there are diverse applications not just for food purposes, not just functional food or uh nutriceuticals. They can also be applied such uh such as in cosmetic and industrial sectors. You can see here the list can be such as insect protein or the lipids application, chitine, and catosine and anti microbioptides. Het kjentims of economic and sustainability advantages, deshalb farmings offer scalable operations with smaller farms or industrial levels and in Southeast Asia they also a very big large farms in Island currently and other countries are also looking for expanded these industry lower resource requirement also lead to reduced production costs and smaller environmental footprint hala certification can expand the access to rapidly growing global halal markets, enhance economic opportunities once we have set the what are the guidelines for increased by product and accident that the strong sustainability credentials can attract environmentally conscious consumers and strengthen the market positioning next slide we have no more time please want to know it please okay can you do the last slide then that's the last slide. Laste oli to say that the future of insect biotechnology depends on integrating scientific innovations with high integrity and transform a sustainable resource into a globally trusted bioeconomy in terms of future research and developments. It's worth to look at the microbiome science, the enzyme and biocatalyst development bioactive compound that can be produced from insects by products and future product development pathways and post last but not least to integrate the halal aspects into all of these future research. Thank you, thank you very much. Thank you very much. Your report was brilliant and useful for us thank Dr. Mider.",
+                    "audio": {
+                        "start": 0,
+                        "finish": 552.9825004334904
+                    },
+                    "position": {
+                        "start": 0,
+                        "finish": 6478
+                    }
+                }
+            ]
+        },
+        "start_date": "2026-12-18T08:58:48.197370+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-18T09:06:04.062543+03:00",
+        "accepted_at": "2026-12-18T09:06:04.062543+03:00",
+        "started_at": "2026-12-18T08:58:48.197370+03:00",
+        "datetime": "2026-12-18T09:06:04.062543+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "244a62d7-5a60-4a27-b12b-274b3b053c89",
+        "end_date": "2026-12-18T09:31:55.726124+03:00",
+        "file_name": "major_hall_session_2_part_3.json",
+        "item_id": "56283305-e494-4662-8a38-0546405ea69a",
+        "item_type": "data",
+        "marker_id": "31cdca7e-1d2d-4562-b4d9-2702c1b280e3",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "fio": [
+                {
+                    "text": "Ризван",
+                    "position": {
+                        "start": 6815,
+                        "finish": 6821
+                    }
+                }
+            ],
+            "name": [
+                {
+                    "text": "KazanForum",
+                    "position": {
+                        "start": 7069,
+                        "finish": 7079
+                    }
+                },
+                {
+                    "text": "России",
+                    "position": {
+                        "start": 7082,
+                        "finish": 7088
+                    }
+                },
+                {
+                    "text": "Россию",
+                    "position": {
+                        "start": 7129,
+                        "finish": 7135
+                    }
+                }
+            ],
+            "text": "If you look at the global fintech market, the biggest fintechs, mainly in the payments space, right? For example, two of the biggest fintechs globally from the West, from the US: Stripe and Coinbase, right? Stripe facilitates money flows globally, most countries, not all countries, and Coinbase facilitates money flows in the crypto or Web3 world. Both of them are transacting about two trillion dollars a year, right? Two trillion dollars a year, which is a lot of money. Both of them are considered challenger fintechs, right? Now, in the halal or Islamic space, we don’t really have sort of equivalents of that size yet, right? And again, going back to the wide landscape or range of fintechs, you have the payments, you have, you know, other things. The part that has gone or grown quite fast in the Islamic space is a lot to do with investments, alternative investments. And I think this is natural because investments is where those who care about Sharia compliance will see a big difference between the halal and the non-halal investments, right? Whereas things like, things like payments and so on, those are perceived as more neutral and not necessary to have an Islamic lens, although there are reasons for them to exist. So I will share my insights on how this space can grow faster by giving an idea of the startups that we have invested in. Okay, so what you see on the screen: my company is called Hasan VC, you can go to the website, the logo is the website, Hasan.VC. And these are five startups, fintech startups that we have invested in, right? Why do we invest in these startups? For an early-stage VC like us, we exist to invest in companies today that we believe will have a good chance of incredible success in five years’ time, right? So we’re trying to guess, or we’re trying to imagine, we’re trying to understand what’s the trajectory of the future, right? So this, I guess, inshallah, will help to answer the question on how can Islamic finance go faster. So I will highlight a few of these examples here. On the left, Takadao and MRHB or Marhaba. Takadao and Marhaba are, I believe, part of a wave of new fintechs that will change the global landscape. Hopefully one of them, or somebody doing something similar. They are what is called Web3 fintechs, right? Some of you are familiar with Web3, sometimes it’s called crypto, but it’s not crypto trading, right? It’s having an autonomous or a differentiated system in the Web3 world, right? I don’t want to go too technical, but essentially they are providing payment rails, savings services, financial services, investment services, takaful or insurance services, not in the regulated markets, right? What Web3 does is it enables people to come together and depend or rely on technology for us to move money between each other. So we’re not going through all these, you know, banking rails and central banks. This is picking up momentum, and I believe it’s a matter of time before such investments, such startups, such Web3 startups go really, really big, right? So that’s one area that I feel Islamic finance needs to look into. For many years there’s a debate in Islamic finance whether Bitcoin is halal or haram and stuff like that. I think today we have moved past that. The technology is infrastructure, right? Technology is infrastructure that we can use. So first point to answer the question is: we need to look at Web3 and build systems that solve problems between people and between communities and not rely on big institutions to do it for us. Because big institutions have their own agendas, they have their own objectives, right? That’s the first one. Now, the second one in the middle, Ethis Türkiye. This is a micro-sukuk platform in Türkiye. Maybe we have sukuk expert here, but this is micro-sukuk, too small for the things you do. Small sukuks. These are sukuks for SMEs, for small businesses in Türkiye, right? So we just got the approval for the license, hopefully, inshallah, we’ll be launching it later this year. This is a convergence of sukuk, which is typically sovereign or large private issuances, with small businesses. And in Türkiye, the SME or small business sector is huge, and there’s a huge gap in funding, right? So this is a platform, it is like a mini Bursa IPO platform that matches sukuks to fund small businesses, right? And this is something that I feel is also part of the future of Islamic finance and fintech. Now the other two I will talk a little bit. GoBarakah is solving the problem of sadaqah and CSR. Because the Muslim world gives a lot of money. Everybody gives a lot of money to charity. But a small, tiny fraction actually reaches the beneficiaries and has an impact. GoBarakah is in Malaysia. In two years they are serving many big banks and many big corporations. They provide end-to-end traceability from CSR money distribution all the way to the beneficiary receiving the CSR by providing like a payment system. Okay, so what happens is, for example, in Malaysia there’s Maybank, the biggest local bank. Maybank is their client. Maybank wants to give one hundred thousand ringgit to one hundred people to buy rice, right? So GoBarakah will provide their system, the voucher will go into the phone of the low-income beneficiary, and that person will go and pay using the system of GoBarakah. So this is very, very important. The second thing that I want to highlight is transparency and traceability of social funds. Because that is, I think, the lowest-hanging fruit. There’s a lot of money that is not properly utilized from the social finance side. So this is what I feel: if we really can push the impact and role of social finance in Islamic fintech, then this will give a boost to the whole thing, right? The last one is a bit related to Ethis Türkiye. DashX uses AI to help small businesses to have like a CFO function, right? A Chief Financial Officer function. It’s an AI CFO, right? So you push all your data, you link your bank accounts, and it will help you plan your finance, right? This is very important, similar to Türkiye, because I feel and I believe that the future of Islamic fintech is really about serving the middle segment of the SMEs. Because they’re the ones who are the masses, and they’re the ones who have a direct impact on society, and that is the segment in general across the world that has potential to grow and make a difference. Yep. So those are the three things that I want to highlight. First is Web3, very, very important for Islamic finance. Second is traceability and activating social funds. And thirdly is the focus on small and medium businesses. Yeah, I hope this has been useful. Thank you. Спасибо большое. Есть у нас короткий вопрос. Прям вот короткий ответ, как можно больше, потому что по времени немножко... Да, уважаемый брат Ризван, спасибо большое за ваш доклад, и у меня возник вопрос такой: вы инвестор. И перед тем как вложить свои деньги, вы оцениваете проекты или оцениваете среду, куда вы хотите зайти со своим капиталом. У меня вопрос: вот сегодня, выступая на платформе KazanForum в России, вы оценивали возможность входа сюда, в Россию? Если да, то какие вы видите для себя перспективы, в каких сегментах, и как бы вы строили развитие вот финтеха в нашей стране? Прям пару минут, please. Two minutes, please. Okay. Right. So, I feel that there is clearly an opportunity. The challenge is familiarity, which is why we are here today, right? Because the rest of the world is not so familiar with Russia, Russia is not so familiar with the rest of the world, and these kind of events help build that bridge, right? So one of the main reasons I’m here is to build the bridge, or to continue building the bridge, to strengthen the bridge between Russia and the states here and the rest of the world. There is an interesting trend of Russian investors investing in Indonesia. I don’t know whether you are familiar with that, I have a number of friends who have received investment from Russians into Indonesia, so it’s quite an interesting development.",
+            "comment": "",
+            "time_lang_en": [
+                {
+                    "text": "If you look at the global fintech market, the biggest fintechs, mainly in the payments space, right? For example, two of the biggest fintechs globally from the West, from the US: Stripe and Coinbase, right? Stripe facilitates money flows globally, most countries, not all countries, and Coinbase facilitates money flows in the crypto or Web3 world. Both of them are transacting about two trillion dollars a year, right? Two trillion dollars a year, which is a lot of money. Both of them are considered challenger fintechs, right? Now, in the halal or Islamic space, we don’t really have sort of equivalents of that size yet, right? And again, going back to the wide landscape or range of fintechs, you have the payments, you have, you know, other things. The part that has gone or grown quite fast in the Islamic space is a lot to do with investments, alternative investments. And I think this is natural because investments is where those who care about Sharia compliance will see a big difference between the halal and the non-halal investments, right? Whereas things like, things like payments and so on, those are perceived as more neutral and not necessary to have an Islamic lens, although there are reasons for them to exist. So I will share my insights on how this space can grow faster by giving an idea of the startups that we have invested in. Okay, so what you see on the screen: my company is called Hasan VC, you can go to the website, the logo is the website, Hasan.VC. And these are five startups, fintech startups that we have invested in, right? Why do we invest in these startups? For an early-stage VC like us, we exist to invest in companies today that we believe will have a good chance of incredible success in five years’ time, right? So we’re trying to guess, or we’re trying to imagine, we’re trying to understand what’s the trajectory of the future, right? So this, I guess, inshallah, will help to answer the question on how can Islamic finance go faster. So I will highlight a few of these examples here. On the left, Takadao and MRHB or Marhaba. Takadao and Marhaba are, I believe, part of a wave of new fintechs that will change the global landscape. Hopefully one of them, or somebody doing something similar. They are what is called Web3 fintechs, right? Some of you are familiar with Web3, sometimes it’s called crypto, but it’s not crypto trading, right? It’s having an autonomous or a differentiated system in the Web3 world, right? I don’t want to go too technical, but essentially they are providing payment rails, savings services, financial services, investment services, takaful or insurance services, not in the regulated markets, right? What Web3 does is it enables people to come together and depend or rely on technology for us to move money between each other. So we’re not going through all these, you know, banking rails and central banks. This is picking up momentum, and I believe it’s a matter of time before such investments, such startups, such Web3 startups go really, really big, right? So that’s one area that I feel Islamic finance needs to look into. For many years there’s a debate in Islamic finance whether Bitcoin is halal or haram and stuff like that. I think today we have moved past that. The technology is infrastructure, right? Technology is infrastructure that we can use. So first point to answer the question is: we need to look at Web3 and build systems that solve problems between people and between communities and not rely on big institutions to do it for us. Because big institutions have their own agendas, they have their own objectives, right? That’s the first one. Now, the second one in the middle, Ethis Türkiye. This is a micro-sukuk platform in Türkiye. Maybe we have sukuk expert here, but this is micro-sukuk, too small for the things you do. Small sukuks. These are sukuks for SMEs, for small businesses in Türkiye, right? So we just got the approval for the license, hopefully, inshallah, we’ll be launching it later this year. This is a convergence of sukuk, which is typically sovereign or large private issuances, with small businesses. And in Türkiye, the SME or small business sector is huge, and there’s a huge gap in funding, right? So this is a platform, it is like a mini Bursa IPO platform that matches sukuks to fund small businesses, right? And this is something that I feel is also part of the future of Islamic finance and fintech. Now the other two I will talk a little bit. GoBarakah is solving the problem of sadaqah and CSR. Because the Muslim world gives a lot of money. Everybody gives a lot of money to charity. But a small, tiny fraction actually reaches the beneficiaries and has an impact. GoBarakah is in Malaysia. In two years they are serving many big banks and many big corporations. They provide end-to-end traceability from CSR money distribution all the way to the beneficiary receiving the CSR by providing like a payment system. Okay, so what happens is, for example, in Malaysia there’s Maybank, the biggest local bank. Maybank is their client. Maybank wants to give one hundred thousand ringgit to one hundred people to buy rice, right? So GoBarakah will provide their system, the voucher will go into the phone of the low-income beneficiary, and that person will go and pay using the system of GoBarakah. So this is very, very important. The second thing that I want to highlight is transparency and traceability of social funds. Because that is, I think, the lowest-hanging fruit. There’s a lot of money that is not properly utilized from the social finance side. So this is what I feel: if we really can push the impact and role of social finance in Islamic fintech, then this will give a boost to the whole thing, right? The last one is a bit related to Ethis Türkiye. DashX uses AI to help small businesses to have like a CFO function, right? A Chief Financial Officer function. It’s an AI CFO, right? So you push all your data, you link your bank accounts, and it will help you plan your finance, right? This is very important, similar to Türkiye, because I feel and I believe that the future of Islamic fintech is really about serving the middle segment of the SMEs. Because they’re the ones who are the masses, and they’re the ones who have a direct impact on society, and that is the segment in general across the world that has potential to grow and make a difference. Yep. So those are the three things that I want to highlight. First is Web3, very, very important for Islamic finance. Second is traceability and activating social funds. And thirdly is the focus on small and medium businesses. Yeah, I hope this has been useful. Thank you.",
+                    "audio": {
+                        "start": 0,
+                        "finish": 496.0096179123425
+                    },
+                    "position": {
+                        "start": 0,
+                        "finish": 6674
+                    }
+                },
+                {
+                    "text": "please. Two minutes, please. Okay. Right. So, I feel that there is clearly an opportunity. The challenge is familiarity, which is why we are here today, right? Because the rest of the world is not so familiar with Russia, Russia is not so familiar with the rest of the world, and these kind of events help build that bridge, right? So one of the main reasons I’m here is to build the bridge, or to continue building the bridge, to strengthen the bridge between Russia and the states here and the rest of the world. There is an interesting trend of Russian investors investing in Indonesia. I don’t know whether you are familiar with that, I have a number of friends who have received investment from Russians into Indonesia, so it’s quite an interesting development.",
+                    "audio": {
+                        "start": 542.2855857850964,
+                        "finish": 589.824
+                    },
+                    "position": {
+                        "start": 7280,
+                        "finish": 8046
+                    }
+                }
+            ]
+        },
+        "start_date": "2026-12-18T07:52:45.075483+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-18T09:31:55.726124+03:00",
+        "accepted_at": "2026-12-18T09:31:55.726124+03:00",
+        "started_at": "2026-12-18T07:52:45.075483+03:00",
+        "datetime": "2026-12-18T09:31:55.726124+03:00",
+        "is_review_public": false
+    },
+    {
+        "assignment_id": "b6ac6272-a49c-43ea-93e9-42d1210988ab",
+        "end_date": "2026-12-18T09:45:48.537031+03:00",
+        "file_name": "major_hall_session_2_part_7.json",
+        "item_id": "08474897-e1f3-444f-90a5-e5124e22ddda",
+        "item_type": "data",
+        "marker_id": "525f4070-bfe3-4f6d-ae47-6da6276fbb0d",
+        "organization_id": "e2f6ea8c-516a-4a43-aaa1-0544a9a60ec9",
+        "person_id": "205b2fba-baf8-43de-b4b0-e834197498c2",
+        "pool_ids": [
+            "ad59d5f5-f909-4143-aae2-886b4d08e880"
+        ],
+        "price": 750,
+        "result": {
+            "fio": [
+                {
+                    "text": "Дима",
+                    "position": {
+                        "start": 6030,
+                        "finish": 6034
+                    }
+                },
+                {
+                    "text": "Мухаммеду Шахизхану",
+                    "position": {
+                        "start": 6233,
+                        "finish": 6252
+                    }
+                }
+            ],
+            "name": [
+                {
+                    "text": "КазанФоруме",
+                    "position": {
+                        "start": 6453,
+                        "finish": 6464
+                    }
+                }
+            ],
+            "text": " area compliance credit fund from Australia and we're in discussion with them so I think the market it slowly open up and I think there's more and more people and Muslims uh coming into the industry which is can further empower the current ecosystem and in twenty twenty one we acquired a small Islamic bank in Jakarta we rebranded into Hitra bank we change the core banking uh the technology we build the app we gone through the process with our central bank and financial service regulators for about a year and a half to finally be able to launch the mobile app in twenty twenty two so we are the first rural bank license in Indonesia that get into the digital space and uh we're probably the only one who can pay with QR now uh and we uh we're having a couple of development roadmap as well to serve both retail and also institutions like SME and commercial level not a big institutions so today uh we're one group we have two business lines we synergize uh we kind of help each other and uh we are trying to survive in this environment uh so I'm lah our alami has broke even uh for a few months and we continuously pushing that and inshallah the hidrow bank will regif and this year and uh next year it's the time to grow um in a prudent way and carefully uh. we really focus on asset quality uh. we're put a lot of focus on NPL collection uh we learned our lesson during the heyday uh so now we're managing it cautiously next slide. Yeah, so we I think we've uh disbursed now uh more than probably six hundred fifty million US dollars equivalent mostly working capital for small businesses in Indonesia this is across the bank and the peer peer platform we have around two hundred fifty thousand registered users that put money either to invest into the SMEs of their choice in our platform or to put money as a deposit in our bank and start doing transaction through our bank and our QR payment processing is one of the fastest also among the financial institutions in the country and all almost uh all the financings is going to SMEs and it's going to go entrepreneurs as well so we are serving the under serve and we do have a couple of strategic partnership with some of the ecosystem players here in Indonesia next slide. So yeah, essentially what I see what are the needs in the market they need like in a digital form that is obviously fairer than the non Shuria compliance structure, so for example like from Rabaha, I mean we've seen a lot of payleader and I feel like close loop paylater which's essentially Murabaha and with technology we can just do an its split second at the cashier or through the app we haven't done this like we have the intention to go there in the future but what we're doing a lot is Masharaka and we are trying to work together with the POS provider to see, and now we have the payment license as well, and we have the likes of PTM device that you can put on top of their stores like EDC that people just scan, and obviously the money we can split it directly into the repayment for their financing for mask, so the the essential of Musharaka or the profit sharing now. We have the data transparency if we can tap into their supply chain app and also collecting the the revenue through QR payment or electronic payment, and again like there's had been to say that pay the worker before the sweat is try and we can use earn wage access kind of model working on payroll basis and look at how many days that the worker has paid, and if you want to withdraw their money, then we can give it to them on carbon hasn't basis just need to pay the fee which is flood and the last one that we haven't really done and we're trying to do it is Zakat I think beyond this we are also developing an AI solution on budgeting because I believe the value add of banking going forward, especially for retail banking, is the value add to help people manage their money better either to offer more product suite that can help to manage or I mean invest their money or safeguard their wealth or just the knowledge to help them because I guess a lot of emerging markets, Muslim markets are mostly on the emerging markets their financial literacy is generally low. So having financial literacy just like that is very hard to touch upon. But if you gamify with AI and your banking app, I think they will change the game because now they learn what they're doing it right so between the theory and the practice is combined together. So this is what we're trying to do Inshallah we're going to launch uh the first version in June this year and we'll see uh the the result next slide. So why Indonesian matters we have two hundred forty Muslims in Indonesia it's very big market under represent and still very much having big opportunity and seventy seven percent of the population is still under forty five and I guess again like the room is baked I've seen a lot of uh Russian investors I think I spoke with one that used to uh run a digital bank in Russia as well so I think there's just a lot of demand geopolitically obviously these days are tougher than the previous years but again I think long term wise that the market is still going to be there in Chava next slide. Yeah, so basically I guess it's just comparison I think Omar have mentioned about Malaysia DCC Turkia and Russia and CIS I've seen more and more development events coming from Central Asia as well so I mean with we've seen the ups and downs of tintech in Indonesia especially I think people in GCC is still on the upward trajectory, not sure after this but we've seen the upward, but downward the beautiful after they race and the ugly that some people get sent into prison so happy to obviously share more experience from our side and the last slide please. Yup, so this is what I believe seeing other co founders in my country went to jail because lack of ethics so future fintech I believe is more ethical, not more aggressive, and if technology will follow and Islamic Fintech needs to be on the forefront on this thank you very much. Дима, спасибо большое, очень интересно было слушать и смотреть именно за динамикой развития вашего проекта. Желаем вам удачи. Надеюсь на следующий год мы встретимся лично. Спасибо большое. Передаю слово Мухаммеду Шахизхану, я видел тему, очень интересная, \"Революция в исламских финансов\". Расскажи, пожалуйста, что ты затеял. Каждый год у тебя что-то новое и интересное, и поэтому с удовольствием. Я я знаю, у тебя уже на КазанФоруме есть фанаты, которые специально приходят и смотрят за твоим выступлением, пожалуйста.  Thank you very much.  نهدو نصلي رسول كريم العالمين أما بعد أوز بالله من رشيطان الرجيم بسلمان الرحيم ليذن جدماً السلام عليكم ورحمة الله وبركات<\\end_time_lang_ar>",
+            "repeat": [
+                {
+                    "text": "я",
+                    "position": {
+                        "start": 6431,
+                        "finish": 6432
+                    }
+                }
+            ],
+            "comment": "",
+            "time_lang_ar": [
+                {
+                    "text": "نهدو نصلي رسول كريم العالمين أما بعد أوز بالله من رشيطان الرجيم بسلمان الرحيم ليذن جدماً السلام عليكم ورحمة الله وبركات",
+                    "audio": {
+                        "start": 577.7768353829875,
+                        "finish": 589.824
+                    },
+                    "position": {
+                        "start": 6776,
+                        "finish": 6895
+                    }
+                }
+            ],
+            "time_lang_en": [
+                {
+                    "text": "Thank you very much",
+                    "audio": {
+                        "start": 576.2670604326762,
+                        "finish": 577.150117647289
+                    },
+                    "position": {
+                        "start": 6678,
+                        "finish": 6697
+                    }
+                },
+                {
+                    "text": "area compliance credit fund from Australia and we're in discussion with them so I think the market it slowly open up and I think there's more and more people and Muslims uh coming into the industry which is can further empower the current ecosystem and in twenty twenty one we acquired a small Islamic bank in Jakarta we rebranded into Hitra bank we change the core banking uh the technology we build the app we gone through the process with our central bank and financial service regulators for about a year and a half to finally be able to launch the mobile app in twenty twenty two so we are the first rural bank license in Indonesia that get into the digital space and uh we're probably the only one who can pay with QR now uh and we uh we're having a couple of development roadmap as well to serve both retail and also institutions like SME and commercial level not a big institutions so today uh we're one group we have two business lines we synergize uh we kind of help each other and uh we are trying to survive in this environment uh so I'm lah our alami has broke even uh for a few months and we continuously pushing that and inshallah the hidrow bank will regif and this year and uh next year it's the time to grow um in a prudent way and carefully uh. we really focus on asset quality uh. we're put a lot of focus on NPL collection uh we learned our lesson during the heyday uh so now we're managing it cautiously next slide. Yeah, so we I think we've uh disbursed now uh more than probably six hundred fifty million US dollars equivalent mostly working capital for small businesses in Indonesia this is across the bank and the peer peer platform we have around two hundred fifty thousand registered users that put money either to invest into the SMEs of their choice in our platform or to put money as a deposit in our bank and start doing transaction through our bank and our QR payment processing is one of the fastest also among the financial institutions in the country and all almost uh all the financings is going to SMEs and it's going to go entrepreneurs as well so we are serving the under serve and we do have a couple of strategic partnership with some of the ecosystem players here in Indonesia next slide. So yeah, essentially what I see what are the needs in the market they need like in a digital form that is obviously fairer than the non Shuria compliance structure, so for example like from Rabaha, I mean we've seen a lot of payleader and I feel like close loop paylater which's essentially Murabaha and with technology we can just do an its split second at the cashier or through the app we haven't done this like we have the intention to go there in the future but what we're doing a lot is Masharaka and we are trying to work together with the POS provider to see, and now we have the payment license as well, and we have the likes of PTM device that you can put on top of their stores like EDC that people just scan, and obviously the money we can split it directly into the repayment for their financing for mask, so the the essential of Musharaka or the profit sharing now. We have the data transparency if we can tap into their supply chain app and also collecting the the revenue through QR payment or electronic payment, and again like there's had been to say that pay the worker before the sweat is try and we can use earn wage access kind of model working on payroll basis and look at how many days that the worker has paid, and if you want to withdraw their money, then we can give it to them on carbon hasn't basis just need to pay the fee which is flood and the last one that we haven't really done and we're trying to do it is Zakat I think beyond this we are also developing an AI solution on budgeting because I believe the value add of banking going forward, especially for retail banking, is the value add to help people manage their money better either to offer more product suite that can help to manage or I mean invest their money or safeguard their wealth or just the knowledge to help them because I guess a lot of emerging markets, Muslim markets are mostly on the emerging markets their financial literacy is generally low. So having financial literacy just like that is very hard to touch upon. But if you gamify with AI and your banking app, I think they will change the game because now they learn what they're doing it right so between the theory and the practice is combined together. So this is what we're trying to do Inshallah we're going to launch uh the first version in June this year and we'll see uh the the result next slide. So why Indonesian matters we have two hundred forty Muslims in Indonesia it's very big market under represent and still very much having big opportunity and seventy seven percent of the population is still under forty five and I guess again like the room is baked I've seen a lot of uh Russian investors I think I spoke with one that used to uh run a digital bank in Russia as well so I think there's just a lot of demand geopolitically obviously these days are tougher than the previous years but again I think long term wise that the market is still going to be there in Chava next slide. Yeah, so basically I guess it's just comparison I think Omar have mentioned about Malaysia DCC Turkia and Russia and CIS I've seen more and more development events coming from Central Asia as well so I mean with we've seen the ups and downs of tintech in Indonesia especially I think people in GCC is still on the upward trajectory, not sure after this but we've seen the upward, but downward the beautiful after they race and the ugly that some people get sent into prison so happy to obviously share more experience from our side and the last slide please. Yup, so this is what I believe seeing other co founders in my country went to jail because lack of ethics so future fintech I believe is more ethical, not more aggressive, and if technology will follow and Islamic Fintech needs to be on the forefront on this thank you very much.",
+                    "audio": {
+                        "start": 0,
+                        "finish": 514.8206615952786
+                    },
+                    "position": {
+                        "start": 1,
+                        "finish": 6029
+                    }
+                }
+            ]
+        },
+        "start_date": "2026-12-18T08:57:18.244920+03:00",
+        "status": "ACCEPTED",
+        "task_id": "40448ed1-0fad-4b30-b5ec-69da5f5070e0",
+        "task_type": "PROD",
+        "consistency": 1,
+        "submitted_at": "2026-12-18T09:45:48.537031+03:00",
+        "accepted_at": "2026-12-18T09:45:48.537031+03:00",
+        "started_at": "2026-12-18T08:57:18.244920+03:00",
+        "datetime": "2026-12-18T09:45:48.537031+03:00",
+        "is_review_public": false
+    }
+]
