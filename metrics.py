@@ -11,7 +11,7 @@ INPUT_PATH = Path("data_prep/metrics_data_pool1.json")
 OUTPUT_PATH = Path("data_prep/metrics_results_pool1.json")
 
 # Папка с готовыми транскрипциями
-TRANSCRIPTIONS_DIR = Path("output/results/gigaam/results")
+TRANSCRIPTIONS_DIR = Path("output/gigaam/results")
 
 # Удалять знаки пунктуации перед сравнением.
 # Слова, повторы, междометия и слова-паразиты сохраняются.
