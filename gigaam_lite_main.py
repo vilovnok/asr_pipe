@@ -146,7 +146,7 @@ def _patched_request(self, *args, **kwargs):
     return _original_request(self, *args, **kwargs)
 requests.Session.request = _patched_request
 
-DEFAULT_HF_TOKEN = os.environ.get("HF_TOKEN", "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")
+DEFAULT_HF_TOKEN = os.environ.get("HF_TOKEN", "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")
 
 SAMPLE_RATE = 16000
 
