@@ -5,3 +5,9 @@ docker run --rm nvidia/cuda:12.4.1-base-ubuntu22.04 bash -c "apt-get update -qq 
 
 
 docker run --rm nvidia/cuda:12.4.1-base-ubuntu22.04 bash -c "apt-get update -qq && apt-get install -y -qq curl ca-certificates && echo '--- PyPI IPv4 ---' && curl -4 -I -L --connect-timeout 15 --max-time 30 https://pypi.org/simple/typing-extensions/ ; echo '--- PyPI IPv6 ---' ; curl -6 -I -L --connect-timeout 15 --max-time 30 https://pypi.org/simple/typing-extensions/ ; echo '--- Files IPv4 ---' ; curl -4 -I -L --connect-timeout 15 --max-time 30 https://files.pythonhosted.org/"
+
+
+
+Test-NetConnection pypi.org -Port 443
+Test-NetConnection files.pythonhosted.org -Port 443
+Test-NetConnection download.pytorch.org -Port 443
