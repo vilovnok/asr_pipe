@@ -37,7 +37,10 @@ RUN python3 -m pip install \
 
 COPY requirements.txt .
 
-RUN python3 -m pip install -r requirements.txt
+RUN python3 -m pip install \
+    --default-timeout=120 \
+    --retries 10 \
+    -r requirements.txt
 
 # --------------------------------------------------
 # Копирование приложения
