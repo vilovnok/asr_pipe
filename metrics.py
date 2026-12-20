@@ -224,28 +224,27 @@ def load_transcription(file_name: str) -> tuple[str | None, str | None]:
         major_hall_session_2_part_2.json
 
     Преобразуется в:
-        output/results/major_hall_session_2_part_2.txt
-
-    Возвращает:
-        (текст транскрипции, None) — если файл найден;
-        (None, причина ошибки) — если файл не найден или не прочитан.
+        output/gigaam/results/
+        major_hall_session_2_part_2_dn0_multilingual_large_ctc_emb_full_transcription.txt
     """
 
-    txt_name = f"{Path(file_name).stem}.txt"
+    txt_name = (
+        f"{Path(file_name).stem}"
+        "_dn0_multilingual_large_ctc_emb_full_transcription.txt"
+    )
+
     txt_path = TRANSCRIPTIONS_DIR / txt_name
 
     if not txt_path.exists():
         return None, f"Не найден TXT-файл: {txt_path}"
 
     try:
-        # utf-8-sig также корректно обрабатывает UTF-8 с BOM
         hypothesis = txt_path.read_text(encoding="utf-8-sig")
 
     except (OSError, UnicodeDecodeError) as e:
         return None, f"Ошибка чтения TXT-файла {txt_path}: {e}"
 
     return hypothesis, None
-
 
 # ---------------------------------------------------------------------
 # Обработка всех записей

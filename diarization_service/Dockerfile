@@ -8,7 +8,9 @@ ENV PIP_NO_CACHE_DIR=1
 # Системные зависимости
 # --------------------------------------------------
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && \
+    apt-get install -y \
+    -o Acquire::Retries=5 \
     python3 \
     python3-pip \
     python3-dev \
