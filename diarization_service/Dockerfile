@@ -1,5 +1,4 @@
-
-FROM nvidia/cuda:12.4.1-base-ubuntu22.04
+FROM nvidia/cuda:12.6.3-base-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
@@ -23,18 +22,7 @@ RUN sed -i 's|http://archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu
 
 WORKDIR /app
 
-# --------------------------------------------------
-# Установка PyTorch с поддержкой CUDA 12.4
-# --------------------------------------------------
-
 RUN python3 -m pip install --upgrade pip
-
-RUN python3 -m pip install \
-    --default-timeout=300 \
-    --retries 20 \
-    torch==2.5.1 \
-    torchaudio==2.5.1 \
-    --extra-index-url https://download.pytorch.org/whl/cu124
 
 # --------------------------------------------------
 # Установка зависимостей сервиса
@@ -46,6 +34,19 @@ RUN python3 -m pip install \
     --default-timeout=300 \
     --retries 20 \
     -r requirements.txt
+
+# --------------------------------------------------
+# Фиксация PyTorch под CUDA 12.6
+# --------------------------------------------------
+
+RUN python3 -m pip install \
+    --default-timeout=300 \
+    --retries 20 \
+    --force-reinstall \
+    --no-deps \
+    torch==2.6.0 \
+    torchaudio==2.6.0 \
+    --index-url https://download.pytorch.org/whl/cu126
 
 # --------------------------------------------------
 # Копирование приложения
