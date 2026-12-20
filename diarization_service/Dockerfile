@@ -1,3 +1,4 @@
+
 FROM nvidia/cuda:12.4.1-base-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -8,7 +9,9 @@ ENV PIP_NO_CACHE_DIR=1
 # Системные зависимости
 # --------------------------------------------------
 
-RUN apt-get update && \
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
+    sed -i 's|http://security.ubuntu.com/ubuntu|https://security.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
+    apt-get update && \
     apt-get install -y \
     -o Acquire::Retries=5 \
     python3 \
@@ -27,6 +30,8 @@ WORKDIR /app
 RUN python3 -m pip install --upgrade pip
 
 RUN python3 -m pip install \
+    --default-timeout=120 \
+    --retries 10 \
     torch==2.5.1 \
     torchaudio==2.5.1 \
     --index-url https://download.pytorch.org/whl/cu124
