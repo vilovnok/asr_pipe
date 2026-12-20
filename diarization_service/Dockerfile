@@ -1,0 +1,48 @@
+FROM nvidia/cuda:12.4.1-base-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+ENV PIP_NO_CACHE_DIR=1
+
+# --------------------------------------------------
+# Системные зависимости
+# --------------------------------------------------
+
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    python3-dev \
+    ffmpeg \
+    libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# --------------------------------------------------
+# Установка PyTorch с поддержкой CUDA 12.4
+# --------------------------------------------------
+
+RUN python3 -m pip install --upgrade pip
+
+RUN python3 -m pip install \
+    torch==2.5.1 \
+    torchaudio==2.5.1 \
+    --index-url https://download.pytorch.org/whl/cu124
+
+# --------------------------------------------------
+# Установка зависимостей сервиса
+# --------------------------------------------------
+
+COPY requirements.txt .
+
+RUN python3 -m pip install -r requirements.txt
+
+# --------------------------------------------------
+# Копирование приложения
+# --------------------------------------------------
+
+COPY app.py .
+
+EXPOSE 8000
+
+CMD ["python3", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
