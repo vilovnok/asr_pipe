@@ -1,1 +1,4 @@
 docker run --rm nvidia/cuda:12.4.1-base-ubuntu22.04 bash -c "getent hosts pypi.org; getent hosts files.pythonhosted.org; getent hosts download.pytorch.org"
+
+
+docker run --rm nvidia/cuda:12.4.1-base-ubuntu22.04 bash -c "apt-get update -qq && apt-get install -y -qq curl ca-certificates && echo '--- PyPI ---' && curl -I -L --connect-timeout 15 --max-time 30 https://pypi.org/simple/typing-extensions/ && echo '--- Python packages ---' && curl -I -L --connect-timeout 15 --max-time 30 https://files.pythonhosted.org/ && echo '--- PyTorch ---' && curl -I -L --connect-timeout 15 --max-time 30 https://download.pytorch.org/whl/cu124/"
