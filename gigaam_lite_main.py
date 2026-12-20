@@ -864,7 +864,7 @@ def diarize_full_audio(audio_path: str, segments: List[Dict], device: str,
         #pipeline = PyannotePipeline.from_pretrained(DIARIZATION_MODEL, token=hf_token)
         import os
         os.environ['HF_HUB_OFFLINE'] = '1'  # добавить в начало функции               
-        pipeline = PyannotePipeline.from_pretrained(DIARIZATION_MODEL)
+        pipeline = PyannotePipeline.from_pretrained(DIARIZATION_MODEL, token=hf_token)
 
         call_kwargs = {}
         if num_speakers is not None:
