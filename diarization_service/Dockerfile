@@ -30,11 +30,11 @@ WORKDIR /app
 RUN python3 -m pip install --upgrade pip
 
 RUN python3 -m pip install \
-    --default-timeout=120 \
-    --retries 10 \
+    --default-timeout=300 \
+    --retries 20 \
     torch==2.5.1 \
     torchaudio==2.5.1 \
-    --index-url https://download.pytorch.org/whl/cu124
+    --extra-index-url https://download.pytorch.org/whl/cu124
 
 # --------------------------------------------------
 # Установка зависимостей сервиса
@@ -43,8 +43,8 @@ RUN python3 -m pip install \
 COPY requirements.txt .
 
 RUN python3 -m pip install \
-    --default-timeout=120 \
-    --retries 10 \
+    --default-timeout=300 \
+    --retries 20 \
     -r requirements.txt
 
 # --------------------------------------------------
