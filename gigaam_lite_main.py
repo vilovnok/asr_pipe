@@ -155,7 +155,7 @@ GIGAAM_ASR_VERSIONS = [
     "v1_ctc", "v1_rnnt",
     "v2_ctc", "v2_rnnt",
     "v3_ctc", "v3_rnnt", "v3_e2e_ctc", "v3_e2e_rnnt",
-    "multilingual_ctc", "multilingual_large_ctc",
+    "multilingual_ctc", "multilingual_large_ctc", "v4_rnnt"
 ]
 
 # Официально задокументированный лимит длины чанка для model.transcribe()
@@ -536,8 +536,11 @@ class GigaAMModel:
 
     def transcribe_audio(self, audio_path: str) -> str:
         """Транскрибация ОДНОГО чанка (<= 25с, ограничение самого GigaAM)."""
-        result = self.model.transcribe(audio_path)
+        result = self.model.transcribe(audio_path, word_timestamps=True)
+        result = result['raw'].text
+
         return self._extract_text(result)
+    
 
     def unload(self):
         if self.model is not None:
