@@ -62,10 +62,29 @@ class GigaChatSpecialTagsModel:
 
     @staticmethod
     def _parse_response(response: str) -> dict:
-        """Проверяет и разбирает JSON-ответ модели."""
+        """Разбирает JSON-ответ, в том числе внутри Markdown-блока."""
+
+        response = response.strip()
+
+        # Убираем Markdown-обёртку ```json ... ```
+        response = re.sub(
+            r"^```(?:json)?\s*",
+            "",
+            response,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+
+        response = re.sub(
+            r"\s*```$",
+            "",
+            response,
+            count=1,
+        )
 
         try:
             result = json.loads(response)
+
         except json.JSONDecodeError as exc:
             raise ValueError(
                 f"Модель вернула некорректный JSON:\n{response}"
