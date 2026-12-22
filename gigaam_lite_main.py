@@ -537,7 +537,7 @@ class GigaAMModel:
     def transcribe_audio(self, audio_path: str) -> str:
         """Транскрибация ОДНОГО чанка (<= 25с, ограничение самого GigaAM)."""
         result = self.model.transcribe(audio_path, word_timestamps=True)
-        result = result['raw'].text
+        result = result['e2e'].text
 
         return self._extract_text(result)
     
