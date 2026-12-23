@@ -451,6 +451,23 @@ def main():
                 predicted_text
             )
 
+
+            print("\n" + "=" * 80)
+            print(f"ФАЙЛ: {filename}")
+            print("=" * 80)
+
+            print("\nGOLDEN:")
+            for tag in TAGS:
+                print(f"{tag}: {golden_words[tag]}")
+
+            print("\nPREDICTION:")
+            for tag in TAGS:
+                print(f"{tag}: {prediction_words[tag]}")
+
+            print("\nИСХОДНЫЙ ОТВЕТ МОДЕЛИ:")
+            print(predicted_text)
+
+
             # ----------------------------------
             # СОПОСТАВЛЕНИЕ
             # ----------------------------------
