@@ -70,31 +70,11 @@ def extract_golden_words(item: dict) -> dict:
     """
     Извлекает слова из golden-разметки.
 
-    Используется структура pool1_gt.json:
-
-    {
-        "file_name": "example.wav",
-        "premarkup": {
-            "fio": [
-                {
-                    "text": "Диму Джани",
-                    "position": {
-                        "start": 1544,
-                        "finish": 1554
-                    }
-                }
-            ],
-            "name": [],
-            "repeat": [],
-            "filler": [],
-            "miss": []
-        }
-    }
-
+    Специальные теги находятся в item["result"].
     Позиции не используются.
     """
 
-    premarkup = item.get("premarkup", {})
+    result = item.get("result", {})
 
     tagged_words = {}
 
@@ -102,7 +82,7 @@ def extract_golden_words(item: dict) -> dict:
 
         words = []
 
-        fragments = premarkup.get(tag, [])
+        fragments = result.get(tag, [])
 
         for fragment in fragments:
 
@@ -117,7 +97,6 @@ def extract_golden_words(item: dict) -> dict:
         tagged_words[tag] = Counter(words)
 
     return tagged_words
-
 
 def extract_prediction_words(marked_text: str) -> dict:
     """
