@@ -21,7 +21,7 @@ CFG = {
     "device": "~/configs/.pd_sberdevices.cfg",
 }
 
-DEFAULT_MODEL = "DeepSeek-V4.1-Flash"
+DEFAULT_MODEL = "GigaChat-4-708B-A41B"
 DEFAULT_TEMPERATURE = 0.1
 DEFAULT_TOP_P = 1.0
 MAX_TOKENS = 16000
