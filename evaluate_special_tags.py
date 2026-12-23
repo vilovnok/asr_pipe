@@ -13,7 +13,11 @@ from prompt.special_tags_markup import system_prompt
 # НАСТРОЙКИ
 # ==================================================
 
-GOLDEN_PATH = Path("data/special_tags_golden.json")
+# Файл с исходными текстами для модели
+TEXT_PATH = Path("./data/pool1_task.json")
+
+# Файл с эталонной разметкой
+GOLDEN_PATH = Path("./data/pool1_gt.json")
 
 RESULTS_DIR = Path("result/special_tags")
 METRICS_PATH = RESULTS_DIR / "metrics.json"
@@ -65,21 +69,44 @@ def extract_golden_words(item: dict) -> dict:
     """
     Извлекает слова из golden-разметки.
 
+    Используется структура pool1_gt.json:
+
+    {
+        "premarkup": {
+            "fio": [
+                {
+                    "text": "Диму Джани",
+                    "position": {
+                        "start": 1544,
+                        "finish": 1554
+                    }
+                }
+            ],
+            "name": [],
+            "repeat": [],
+            "filler": [],
+            "miss": []
+        }
+    }
+
     Позиции не используются.
     """
 
-    result = item.get("result", {})
+    premarkup = item.get("premarkup", {})
 
     tagged_words = {}
 
     for tag in TAGS:
+
         words = []
 
-        fragments = result.get(tag, [])
+        fragments = premarkup.get(tag, [])
 
         for fragment in fragments:
+
             if isinstance(fragment, dict):
                 fragment_text = fragment.get("text", "")
+
             else:
                 fragment_text = str(fragment)
 
@@ -102,6 +129,7 @@ def extract_prediction_words(marked_text: str) -> dict:
     }
 
     for match in TAG_PATTERN.finditer(marked_text):
+
         tag = match.group(1)
         fragment = match.group(2)
 
@@ -139,8 +167,17 @@ def calculate_metrics(
         for word in all_words
     )
 
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    recall = tp / (tp + fn) if tp + fn else 0.0
+    precision = (
+        tp / (tp + fp)
+        if tp + fp
+        else 0.0
+    )
+
+    recall = (
+        tp / (tp + fn)
+        if tp + fn
+        else 0.0
+    )
 
     f1 = (
         2 * precision * recall / (precision + recall)
@@ -173,8 +210,16 @@ def get_word_errors(
     false_negative = {}
 
     for word in all_words:
-        fp_count = max(prediction[word] - golden[word], 0)
-        fn_count = max(golden[word] - prediction[word], 0)
+
+        fp_count = max(
+            prediction[word] - golden[word],
+            0
+        )
+
+        fn_count = max(
+            golden[word] - prediction[word],
+            0
+        )
 
         if fp_count:
             false_positive[word] = fp_count
@@ -227,6 +272,7 @@ def classify_with_retry(text: str) -> dict:
             )
 
             if attempt < MAX_RETRIES:
+
                 print(
                     f"Повторный запрос через {RETRY_DELAY} сек."
                 )
@@ -234,6 +280,7 @@ def classify_with_retry(text: str) -> dict:
                 time.sleep(RETRY_DELAY)
 
             else:
+
                 raise RuntimeError(
                     f"Не удалось получить ответ после "
                     f"{MAX_RETRIES} попыток"
@@ -251,14 +298,37 @@ def main():
         exist_ok=True
     )
 
+    # --------------------------------------
+    # ЗАГРУЗКА ДАТАСЕТОВ
+    # --------------------------------------
+
+    with TEXT_PATH.open("r", encoding="utf-8") as file:
+        text_dataset = json.load(file)
+
     with GOLDEN_PATH.open("r", encoding="utf-8") as file:
-        dataset = json.load(file)
+        golden_dataset = json.load(file)
+
+    # --------------------------------------
+    # ПРОВЕРКА КОЛИЧЕСТВА ЗАПИСЕЙ
+    # --------------------------------------
+
+    if len(text_dataset) != len(golden_dataset):
+
+        raise ValueError(
+            f"Количество записей не совпадает:\n"
+            f"{TEXT_PATH}: {len(text_dataset)}\n"
+            f"{GOLDEN_PATH}: {len(golden_dataset)}"
+        )
+
+    total = len(text_dataset)
 
     print("=" * 80)
     print("ОЦЕНКА СПЕЦИАЛЬНЫХ ТЕГОВ")
     print("=" * 80)
 
-    print(f"Количество записей: {len(dataset)}")
+    print(f"Файл с текстами: {TEXT_PATH}")
+    print(f"Файл с golden-разметкой: {GOLDEN_PATH}")
+    print(f"Количество записей: {total}")
     print(f"Максимум попыток: {MAX_RETRIES}")
     print(f"Задержка между попытками: {RETRY_DELAY} сек.")
 
@@ -277,29 +347,44 @@ def main():
     successful = 0
     failed = 0
 
-    for index, item in enumerate(dataset, start=1):
+    # --------------------------------------
+    # ОБРАБОТКА ЗАПИСЕЙ
+    # --------------------------------------
 
-        text = item.get("text", "")
+    for index, (text_item, golden_item) in enumerate(
+        zip(text_dataset, golden_dataset),
+        start=1
+    ):
+
+        # ----------------------------------
+        # ИСХОДНЫЙ ТЕКСТ
+        # Берём из pool1_task.json
+        # ----------------------------------
+
+        text = text_item.get("data", {}).get("text", "")
 
         if not text:
+
             print(
-                f"[{index}/{len(dataset)}] "
-                f"Пропуск: пустой text"
+                f"[{index}/{total}] "
+                f"Пропуск: пустой data.text"
             )
 
             failed += 1
             continue
 
         try:
-            # --------------------------------------
+
+            # ----------------------------------
             # GOLDEN
-            # --------------------------------------
+            # Берём из pool1_gt.json
+            # ----------------------------------
 
-            golden_words = extract_golden_words(item)
+            golden_words = extract_golden_words(golden_item)
 
-            # --------------------------------------
+            # ----------------------------------
             # PREDICTION
-            # --------------------------------------
+            # ----------------------------------
 
             prediction = classify_with_retry(text)
 
@@ -309,9 +394,9 @@ def main():
                 predicted_text
             )
 
-            # --------------------------------------
+            # ----------------------------------
             # СОПОСТАВЛЕНИЕ
-            # --------------------------------------
+            # ----------------------------------
 
             sample_errors = {}
 
@@ -335,28 +420,33 @@ def main():
                     word_errors["false_positive"]
                     or word_errors["false_negative"]
                 ):
+
                     sample_errors[tag] = word_errors
 
-            # Сохраняем ошибки конкретной записи.
+            # ----------------------------------
+            # СОХРАНЕНИЕ ОШИБОК ЗАПИСИ
+            # ----------------------------------
+
             if sample_errors:
+
                 errors.append({
-                    "assignment_id": item.get("assignment_id"),
-                    "file_name": item.get("file_name"),
+                    "index": index,
                     "errors": sample_errors,
                 })
 
             successful += 1
 
             print(
-                f"[{index}/{len(dataset)}] "
+                f"[{index}/{total}] "
                 f"Обработано: {successful} | Ошибок: {failed}"
             )
 
         except Exception as error:
+
             failed += 1
 
             print(
-                f"[{index}/{len(dataset)}] "
+                f"[{index}/{total}] "
                 f"Ошибка обработки: {error}"
             )
 
@@ -404,13 +494,14 @@ def main():
     # ==================================================
 
     summary = {
-        "total": len(dataset),
+        "total": total,
         "successful": successful,
         "failed": failed,
         "metrics": final_metrics,
     }
 
     with METRICS_PATH.open("w", encoding="utf-8") as file:
+
         json.dump(
             summary,
             file,
@@ -419,6 +510,7 @@ def main():
         )
 
     with ERRORS_PATH.open("w", encoding="utf-8") as file:
+
         json.dump(
             errors,
             file,
@@ -460,7 +552,7 @@ def main():
 
     print("-" * 80)
 
-    print(f"\nВсего записей: {len(dataset)}")
+    print(f"\nВсего записей: {total}")
     print(f"Успешно обработано: {successful}")
     print(f"Ошибок обработки: {failed}")
 
