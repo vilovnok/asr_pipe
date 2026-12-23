@@ -1,3 +1,4 @@
+
 import json
 import re
 import time
@@ -72,6 +73,7 @@ def extract_golden_words(item: dict) -> dict:
     Используется структура pool1_gt.json:
 
     {
+        "file_name": "example.wav",
         "premarkup": {
             "fio": [
                 {
@@ -239,7 +241,7 @@ def get_word_errors(
 
 model = GigaChatSpecialTagsModel(
     client=GigaChatClient(
-        provider="sigma",
+        provider="direct",
         temperature=0.1,
     ),
     system_prompt=system_prompt,
@@ -309,15 +311,58 @@ def main():
         golden_dataset = json.load(file)
 
     # --------------------------------------
-    # ПРОВЕРКА КОЛИЧЕСТВА ЗАПИСЕЙ
+    # СОПОСТАВЛЕНИЕ ПО ИМЕНАМ ФАЙЛОВ
     # --------------------------------------
 
-    if len(text_dataset) != len(golden_dataset):
+    golden_by_filename = {}
+
+    for item in golden_dataset:
+
+        filename = item.get("file_name")
+
+        if not filename:
+            raise ValueError(
+                "В pool1_gt.json обнаружена запись без file_name"
+            )
+
+        if filename in golden_by_filename:
+            raise ValueError(
+                f"Дублирующийся file_name в pool1_gt.json: {filename}"
+            )
+
+        golden_by_filename[filename] = item
+
+    # Проверяем исходные записи.
+    text_filenames = set()
+
+    missing_files = []
+
+    for item in text_dataset:
+
+        filename = item.get("filename")
+
+        if not filename:
+            raise ValueError(
+                "В pool1_task.json обнаружена запись без filename"
+            )
+
+        if filename in text_filenames:
+            raise ValueError(
+                f"Дублирующийся filename в pool1_task.json: {filename}"
+            )
+
+        text_filenames.add(filename)
+
+        if filename not in golden_by_filename:
+            missing_files.append(filename)
+
+    # Если для исходного текста нет golden-разметки,
+    # останавливаем выполнение до запросов к модели.
+    if missing_files:
 
         raise ValueError(
-            f"Количество записей не совпадает:\n"
-            f"{TEXT_PATH}: {len(text_dataset)}\n"
-            f"{GOLDEN_PATH}: {len(golden_dataset)}"
+            "Для следующих файлов не найдена golden-разметка:\n"
+            + "\n".join(missing_files)
         )
 
     total = len(text_dataset)
@@ -328,11 +373,17 @@ def main():
 
     print(f"Файл с текстами: {TEXT_PATH}")
     print(f"Файл с golden-разметкой: {GOLDEN_PATH}")
-    print(f"Количество записей: {total}")
+    print(f"Количество текстов: {len(text_dataset)}")
+    print(f"Количество golden-разметок: {len(golden_dataset)}")
+    print(f"Количество сопоставленных записей: {total}")
+    print("Проверка соответствия filename: успешно")
     print(f"Максимум попыток: {MAX_RETRIES}")
     print(f"Задержка между попытками: {RETRY_DELAY} сек.")
 
-    # Общая статистика по каждому тегу.
+    # --------------------------------------
+    # ОБЩАЯ СТАТИСТИКА
+    # --------------------------------------
+
     totals = {
         tag: {
             "tp": 0,
@@ -351,8 +402,8 @@ def main():
     # ОБРАБОТКА ЗАПИСЕЙ
     # --------------------------------------
 
-    for index, (text_item, golden_item) in enumerate(
-        zip(text_dataset, golden_dataset),
+    for index, text_item in enumerate(
+        text_dataset,
         start=1
     ):
 
@@ -361,13 +412,15 @@ def main():
         # Берём из pool1_task.json
         # ----------------------------------
 
+        filename = text_item["filename"]
+
         text = text_item.get("data", {}).get("text", "")
 
         if not text:
 
             print(
                 f"[{index}/{total}] "
-                f"Пропуск: пустой data.text"
+                f"Пропуск: пустой data.text ({filename})"
             )
 
             failed += 1
@@ -380,7 +433,11 @@ def main():
             # Берём из pool1_gt.json
             # ----------------------------------
 
-            golden_words = extract_golden_words(golden_item)
+            golden_item = golden_by_filename[filename]
+
+            golden_words = extract_golden_words(
+                golden_item
+            )
 
             # ----------------------------------
             # PREDICTION
@@ -431,6 +488,7 @@ def main():
 
                 errors.append({
                     "index": index,
+                    "filename": filename,
                     "errors": sample_errors,
                 })
 
@@ -447,7 +505,7 @@ def main():
 
             print(
                 f"[{index}/{total}] "
-                f"Ошибка обработки: {error}"
+                f"Ошибка обработки ({filename}): {error}"
             )
 
     # ==================================================
