@@ -219,3 +219,10 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# python main.py \
+#     --input-dir ./asr_pipe/data/pool1 \
+#     --device cuda \
+#     --model v4_rnnt \
+#     --chunk-duration 20
