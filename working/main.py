@@ -1,9 +1,11 @@
 # main.py
 
 import argparse
+import os
 import sys
 
 from nodes.node_01_transcription import run_transcription
+from nodes.node_02_diarization import run_diarization
 
 
 # ============================================================
@@ -11,10 +13,14 @@ from nodes.node_01_transcription import run_transcription
 # ============================================================
 
 DEFAULT_INPUT_DIR = "./data/pool1"
-DEFAULT_OUTPUT_DIR = "./results/node_01"
 
-DEFAULT_MODEL = "v4_rnnt"
+NODE_01_OUTPUT_DIR = "./results/node_01"
+NODE_02_OUTPUT_DIR = "./results/node_02"
+
+DEFAULT_ASR_MODEL = "v4_rnnt"
 DEFAULT_CHUNK_DURATION = 20
+
+DEFAULT_DEVICE = "cuda"
 
 
 # ============================================================
@@ -29,22 +35,20 @@ def main():
 
     parser.add_argument(
         "--input-dir",
-        type=str,
         default=DEFAULT_INPUT_DIR,
         help="Directory with source audio files",
     )
 
     parser.add_argument(
-        "--output-dir",
-        type=str,
-        default=DEFAULT_OUTPUT_DIR,
-        help="Directory for processing results",
+        "--device",
+        choices=["cuda", "cpu"],
+        default=DEFAULT_DEVICE,
+        help="Device for Pyannote diarization",
     )
 
     parser.add_argument(
         "--model",
-        type=str,
-        default=DEFAULT_MODEL,
+        default=DEFAULT_ASR_MODEL,
         help="GigaAM model version",
     )
 
@@ -52,13 +56,40 @@ def main():
         "--chunk-duration",
         type=int,
         default=DEFAULT_CHUNK_DURATION,
-        help="Target chunk duration in seconds",
+        help="Target GigaAM chunk duration in seconds",
     )
 
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Reprocess files even if results already exist",
+        help="Reprocess existing results",
+    )
+
+    parser.add_argument(
+        "--skip-transcription",
+        action="store_true",
+        help="Skip Node 01 and run only diarization",
+    )
+
+    parser.add_argument(
+        "--num-speakers",
+        type=int,
+        default=None,
+        help="Exact number of speakers, if known",
+    )
+
+    parser.add_argument(
+        "--min-speakers",
+        type=int,
+        default=None,
+        help="Minimum number of speakers",
+    )
+
+    parser.add_argument(
+        "--max-speakers",
+        type=int,
+        default=None,
+        help="Maximum number of speakers",
     )
 
     args = parser.parse_args()
@@ -72,46 +103,79 @@ def main():
     # NODE 01: TRANSCRIPTION
     # ========================================================
 
-    print("\n[1/7] NODE 01: AUDIO TRANSCRIPTION")
+    if not args.skip_transcription:
+
+        print("\n[1/7] NODE 01: AUDIO TRANSCRIPTION")
+
+        try:
+
+            transcription_result = run_transcription(
+                input_dir=args.input_dir,
+                output_dir=NODE_01_OUTPUT_DIR,
+                model_version=args.model,
+                chunk_duration=args.chunk_duration,
+                overwrite=args.overwrite,
+            )
+
+        except Exception as error:
+
+            print("\nNODE 01 FAILED")
+            print(f"Error: {error}")
+
+            return 1
+
+        if transcription_result["errors"] > 0:
+
+            print(
+                "\nWARNING: Some files failed during transcription."
+            )
+
+    else:
+
+        print("\nNODE 01: SKIPPED")
+
+    # ========================================================
+    # NODE 02: DIARIZATION
+    # ========================================================
+
+    print("\n[2/7] NODE 02: SPEAKER DIARIZATION")
 
     try:
 
-        transcription_result = run_transcription(
-            input_dir=args.input_dir,
-            output_dir=args.output_dir,
-            model_version=args.model,
-            chunk_duration=args.chunk_duration,
+        diarization_result = run_diarization(
+            input_dir=NODE_01_OUTPUT_DIR,
+            output_dir=NODE_02_OUTPUT_DIR,
+            hf_token=os.environ.get("HF_TOKEN"),
+            device=args.device,
+            num_speakers=args.num_speakers,
+            min_speakers=args.min_speakers,
+            max_speakers=args.max_speakers,
             overwrite=args.overwrite,
         )
 
     except Exception as error:
 
-        print("\nPIPELINE FAILED")
+        print("\nNODE 02 FAILED")
         print(f"Error: {error}")
 
         return 1
-
-    print("\nNODE 01 COMPLETED")
 
     # ========================================================
     # FUTURE NODES
     # ========================================================
 
-    # NODE 02: DIARIZATION
-    # from nodes.node_02_diarization import run_diarization
-    #
     # NODE 03: TIMESTAMPS
     # from nodes.node_03_timestamps import run_timestamps
-    #
+
     # NODE 04: FOREIGN LANGUAGE DETECTION
     # from nodes.node_04_foreign_detection import run_foreign_detection
-    #
+
     # NODE 05: FOREIGN INTERVALS
     # from nodes.node_05_foreign_intervals import run_foreign_intervals
-    #
+
     # NODE 06: FOREIGN CONTENT REMOVAL
     # from nodes.node_06_text_filtering import run_text_filtering
-    #
+
     # NODE 07: SPECIAL TAGGING
     # from nodes.node_07_special_tagging import run_special_tagging
 
@@ -125,35 +189,33 @@ def main():
     print("#" * 65)
 
     print(
-        f"Transcription success: "
-        f"{transcription_result['success']}"
+        f"Transcription output: {NODE_01_OUTPUT_DIR}"
     )
 
     print(
-        f"Transcription errors: "
-        f"{transcription_result['errors']}"
+        f"Diarization output:   {NODE_02_OUTPUT_DIR}"
     )
 
     print(
-        f"Skipped: "
-        f"{transcription_result['skipped']}"
+        f"Diarization success:  {diarization_result['success']}"
+    )
+
+    print(
+        f"Diarization errors:   {diarization_result['errors']}"
+    )
+
+    print(
+        f"Diarization skipped:  {diarization_result['skipped']}"
     )
 
     print("\nPipeline finished.")
 
     return (
         0
-        if transcription_result["errors"] == 0
+        if diarization_result["errors"] == 0
         else 1
     )
 
 
 if __name__ == "__main__":
     sys.exit(main())
-
-
-# python main.py \
-#     --input-dir ./asr_pipe/data/pool1 \
-#     --output-dir ./results/node_01 \
-#     --model v4_rnnt \
-#     --chunk-duration 20
