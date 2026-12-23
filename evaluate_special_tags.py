@@ -1,7 +1,8 @@
 import json
 import re
+import time
 from pathlib import Path
-from collections import Counter, defaultdict
+from collections import Counter
 
 from llm import GigaChatClient
 from special_tags_model import GigaChatSpecialTagsModel
@@ -17,6 +18,10 @@ GOLDEN_PATH = Path("data/special_tags_golden.json")
 RESULTS_DIR = Path("result/special_tags")
 METRICS_PATH = RESULTS_DIR / "metrics.json"
 ERRORS_PATH = RESULTS_DIR / "errors.json"
+
+# Настройки повторных запросов
+MAX_RETRIES = 5
+RETRY_DELAY = 2  # секунд
 
 TAGS = [
     "fio",
@@ -59,22 +64,6 @@ def tokenize(text: str) -> list[str]:
 def extract_golden_words(item: dict) -> dict:
     """
     Извлекает слова из golden-разметки.
-
-    Ожидаемая структура:
-    {
-        "text": "...",
-        "result": {
-            "fio": [
-                {
-                    "text": "Диму Джани",
-                    "position": {
-                        "start": 1544,
-                        "finish": 1554
-                    }
-                }
-            ]
-        }
-    }
 
     Позиции не используются.
     """
@@ -213,6 +202,45 @@ model = GigaChatSpecialTagsModel(
 
 
 # ==================================================
+# ПОВТОРНЫЕ ЗАПРОСЫ К МОДЕЛИ
+# ==================================================
+
+def classify_with_retry(text: str) -> dict:
+    """
+    Выполняет запрос к модели с повторными попытками
+    в случае ошибки.
+
+    Если все попытки завершились неудачно,
+    выбрасывает исключение.
+    """
+
+    for attempt in range(1, MAX_RETRIES + 1):
+
+        try:
+            return model.classify(text)
+
+        except Exception as error:
+
+            print(
+                f"\nОшибка запроса. "
+                f"Попытка {attempt}/{MAX_RETRIES}: {error}"
+            )
+
+            if attempt < MAX_RETRIES:
+                print(
+                    f"Повторный запрос через {RETRY_DELAY} сек."
+                )
+
+                time.sleep(RETRY_DELAY)
+
+            else:
+                raise RuntimeError(
+                    f"Не удалось получить ответ после "
+                    f"{MAX_RETRIES} попыток"
+                ) from error
+
+
+# ==================================================
 # ОСНОВНОЙ ПРОЦЕСС ОЦЕНКИ
 # ==================================================
 
@@ -231,6 +259,8 @@ def main():
     print("=" * 80)
 
     print(f"Количество записей: {len(dataset)}")
+    print(f"Максимум попыток: {MAX_RETRIES}")
+    print(f"Задержка между попытками: {RETRY_DELAY} сек.")
 
     # Общая статистика по каждому тегу.
     totals = {
@@ -252,7 +282,11 @@ def main():
         text = item.get("text", "")
 
         if not text:
-            print(f"[{index}/{len(dataset)}] Пропуск: пустой text")
+            print(
+                f"[{index}/{len(dataset)}] "
+                f"Пропуск: пустой text"
+            )
+
             failed += 1
             continue
 
@@ -267,7 +301,7 @@ def main():
             # PREDICTION
             # --------------------------------------
 
-            prediction = model.classify(text)
+            prediction = classify_with_retry(text)
 
             predicted_text = prediction["text"]
 
