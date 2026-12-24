@@ -286,8 +286,8 @@ def call_foreign_extractor(
             annotated_text = clean_model_response(response)
             
             show_transcript_diff(
-                original_transcript=transcript,
-                annotated_text=annotated_text,
+                original=transcript,
+                annotated=annotated_text,
             )
             
             segments = validate_annotated_transcript(
