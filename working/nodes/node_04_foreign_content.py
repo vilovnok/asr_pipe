@@ -5,6 +5,8 @@ import argparse
 import json
 import re
 import sys
+import time
+
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
@@ -32,6 +34,8 @@ DEFAULT_MODEL = "GigaChat-4-708B-A41B"
 DEFAULT_TEMPERATURE = 0.05
 FUZZY_MATCH_THRESHOLD = 0.90
 CONTEXT_WORDS = 3
+MAX_RETRIES = 5
+RETRY_DELAY = 1
 
 
 @dataclass
@@ -204,15 +208,64 @@ def align_segment(segment_text: str, prepared_words: list[dict[str, Any]],
     }
 
 
-def call_foreign_extractor(client: GigaChatClient, transcript: str) -> tuple[str, str]:
-    response = client.invoke(system_prompt=system_prompt, user_prompt=transcript)
-    parsed = extract_json_object(response)
-    extracted_text = parsed.get("text")
-    if extracted_text is None:
-        extracted_text = ""
-    elif not isinstance(extracted_text, str):
-        raise ValueError(f"Поле 'text' должно быть строкой или null, получено: {type(extracted_text).__name__}")
-    return extracted_text.strip(), response
+def call_foreign_extractor(
+    client: GigaChatClient,
+    transcript: str,
+) -> tuple[str, str]:
+
+    last_error = None
+
+    for attempt in range(1, MAX_RETRIES + 1):
+
+        try:
+            print(
+                f"[LLM] Request attempt {attempt}/{MAX_RETRIES}"
+            )
+
+            # Send request to LLM
+            response = client.invoke(
+                system_prompt=system_prompt,
+                user_prompt=transcript,
+            )
+
+            # Validate and parse JSON response
+            parsed = extract_json_object(response)
+
+            extracted_text = parsed.get("text")
+
+            if extracted_text is None:
+                extracted_text = ""
+
+            elif not isinstance(extracted_text, str):
+                raise ValueError(
+                    "Поле 'text' должно быть строкой или null, "
+                    f"получено: {type(extracted_text).__name__}"
+                )
+
+            print(f"[LLM] Request successful on attempt {attempt}")
+
+            return extracted_text.strip(), response
+
+        except Exception as error:
+
+            last_error = error
+
+            print(
+                f"[LLM] Attempt {attempt}/{MAX_RETRIES} failed: {error}",
+                file=sys.stderr,
+            )
+
+            # Wait before the next attempt
+            if attempt < MAX_RETRIES:
+                print(
+                    f"[LLM] Retrying in {RETRY_DELAY} second(s)..."
+                )
+                time.sleep(RETRY_DELAY)
+
+    raise RuntimeError(
+        f"LLM request failed after {MAX_RETRIES} attempts. "
+        f"Last error: {last_error}"
+    ) from last_error
 
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
