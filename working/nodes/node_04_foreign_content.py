@@ -1,4 +1,10 @@
-"""Node 04: extract foreign-language text and align it to Node 03 word timestamps."""
+
+"""Node 04: detect foreign-language segments and align them
+to Node 03 word-level timestamps.
+
+LLM returns the original transcript with <lang_time>...</lang_time> tags.
+Python extracts tagged segments and aligns them to Node 03 words.
+"""
 from __future__ import annotations
 
 import argparse
@@ -14,10 +20,10 @@ from pathlib import Path
 from typing import Any
 
 
-import sys
-from pathlib import Path
+# ---------------------------------------------------------------------
+# Project imports
+# ---------------------------------------------------------------------
 
-# /workspaces/asr_pipe
 PROJECT_ROOT = Path(__file__).resolve().parents[1].parent
 
 if str(PROJECT_ROOT) not in sys.path:
@@ -26,17 +32,31 @@ if str(PROJECT_ROOT) not in sys.path:
 from llm import GigaChatClient
 from prompt.extract_foreign_content_prompt import system_prompt
 
-JOIN_TOKEN = "[JOIN]"
+
+# ---------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------
+
 DEFAULT_INPUT_DIR = "./results/node_03"
 DEFAULT_OUTPUT_DIR = "./results/node_04"
+
 DEFAULT_PROVIDER = "direct"
 DEFAULT_MODEL = "GigaChat-4-708B-A41B"
 DEFAULT_TEMPERATURE = 0.05
+
+LANG_TIME_OPEN = "<lang_time>"
+LANG_TIME_CLOSE = "</lang_time>"
+
 FUZZY_MATCH_THRESHOLD = 0.90
 CONTEXT_WORDS = 3
+
 MAX_RETRIES = 5
 RETRY_DELAY = 1
 
+
+# ---------------------------------------------------------------------
+# Data structures
+# ---------------------------------------------------------------------
 
 @dataclass
 class MatchCandidate:
@@ -46,208 +66,203 @@ class MatchCandidate:
     exact: bool
 
 
+# ---------------------------------------------------------------------
+# Text normalization
+# ---------------------------------------------------------------------
+
 def normalize_token(token: str) -> str:
     token = token.casefold().replace("’", "'").replace("`", "'")
-    return "".join(char for char in token if char.isalnum() or char == "'").strip("'")
+    return "".join(
+        char for char in token
+        if char.isalnum() or char == "'"
+    ).strip("'")
 
 
 def tokenize(text: str) -> list[str]:
-    raw_tokens = re.findall(r"[^\W_]+(?:[’'`][^\W_]+)*", text, flags=re.UNICODE)
-    return [normalized for token in raw_tokens if (normalized := normalize_token(token))]
+    raw_tokens = re.findall(
+        r"[^\W_]+(?:[’'`][^\W_]+)*",
+        text,
+        flags=re.UNICODE,
+    )
+
+    return [
+        normalized
+        for token in raw_tokens
+        if (normalized := normalize_token(token))
+    ]
 
 
-def split_foreign_segments(text: Any) -> list[str]:
-    if not isinstance(text, str) or not text.strip():
-        return []
-    return [part.strip() for part in text.split(JOIN_TOKEN) if part.strip()]
+def normalize_whitespace(text: str) -> str:
+    """Normalize whitespace only. Preserve words and punctuation."""
+    return re.sub(r"\s+", " ", text).strip()
 
 
-def extract_json_object(response: str) -> dict[str, Any]:
+# ---------------------------------------------------------------------
+# LLM response processing
+# ---------------------------------------------------------------------
+
+def clean_model_response(response: str) -> str:
+    """Remove an optional Markdown code fence around the response."""
     if not isinstance(response, str) or not response.strip():
         raise ValueError("LLM вернула пустой ответ")
+
     cleaned = response.strip()
-    cleaned = re.sub(r"^\s*```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s*```\s*$", "", cleaned)
-    try:
-        parsed = json.loads(cleaned)
-    except json.JSONDecodeError:
-        decoder = json.JSONDecoder()
-        start = cleaned.find("{")
-        if start < 0:
-            raise ValueError(f"В ответе LLM не найден JSON-объект: {response[:500]}")
-        parsed, _ = decoder.raw_decode(cleaned[start:])
-    if not isinstance(parsed, dict):
-        raise ValueError("Ожидался JSON-объект с полем 'text'")
-    if "text" not in parsed:
-        raise ValueError("В JSON-ответе LLM отсутствует поле 'text'")
-    return parsed
+
+    fenced_match = re.fullmatch(
+        r"```(?:text|plaintext)?\s*(.*?)\s*```",
+        cleaned,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    if fenced_match:
+        cleaned = fenced_match.group(1).strip()
+
+    if not cleaned:
+        raise ValueError("После очистки ответ LLM оказался пустым")
+
+    return cleaned
 
 
-def prepare_words(words_data: Any) -> list[dict[str, Any]]:
-    if not isinstance(words_data, list):
-        raise ValueError("Поле 'words' должно быть массивом")
-    prepared = []
-    for position, item in enumerate(words_data):
-        if not isinstance(item, dict):
-            continue
-        word, start, end = item.get("word"), item.get("start"), item.get("end")
-        if not isinstance(word, str) or not word.strip():
-            continue
-        try:
-            start, end = float(start), float(end)
-        except (TypeError, ValueError):
-            continue
-        if end < start:
-            continue
-        normalized = tokenize(word)
-        if not normalized:
-            continue
-        prepared.append({"source": item, "position": position, "tokens": normalized,
-                         "start": start, "end": end})
-    return prepared
+def extract_foreign_segments(annotated_text: str) -> list[str]:
+    """
+    Extract all segments enclosed in exact <lang_time> tags.
+
+    Language suffixes are not supported or inspected.
+    """
+    if not isinstance(annotated_text, str):
+        raise ValueError("Размеченная транскрипция должна быть строкой")
+
+    segments = []
+    inside_tag = False
+    segment_start = None
+
+    tag_pattern = re.compile(r"</?lang_time>")
+
+    for match in tag_pattern.finditer(annotated_text):
+        tag = match.group()
+
+        if tag == LANG_TIME_OPEN:
+            if inside_tag:
+                raise ValueError(
+                    "Обнаружен вложенный тег <lang_time>"
+                )
+
+            inside_tag = True
+            segment_start = match.end()
+
+        elif tag == LANG_TIME_CLOSE:
+            if not inside_tag:
+                raise ValueError(
+                    "Обнаружен закрывающий </lang_time> без открывающего тега"
+                )
+
+            segment = annotated_text[segment_start:match.start()].strip()
+
+            if not segment:
+                raise ValueError(
+                    "Обнаружен пустой сегмент внутри <lang_time>"
+                )
+
+            segments.append(segment)
+
+            inside_tag = False
+            segment_start = None
+
+    if inside_tag:
+        raise ValueError(
+            "Обнаружен незакрытый тег <lang_time>"
+        )
+
+    # Reject tag variants and malformed tag-like fragments.
+    text_without_valid_tags = tag_pattern.sub("", annotated_text)
+
+    if re.search(r"</?lang_time", text_without_valid_tags, flags=re.IGNORECASE):
+        raise ValueError(
+            "Обнаружен некорректный тег lang_time. "
+            "Ожидается строго <lang_time>...</lang_time>"
+        )
+
+    return segments
 
 
-def flatten_word_tokens(prepared_words: list[dict[str, Any]]) -> tuple[list[str], list[int]]:
-    tokens, record_indices = [], []
-    for record_index, record in enumerate(prepared_words):
-        for token in record["tokens"]:
-            tokens.append(token)
-            record_indices.append(record_index)
-    return tokens, record_indices
+def remove_lang_time_tags(annotated_text: str) -> str:
+    """Remove all valid <lang_time> tags, preserving their content."""
+    return (
+        annotated_text
+        .replace(LANG_TIME_OPEN, "")
+        .replace(LANG_TIME_CLOSE, "")
+    )
 
 
-def find_exact_candidates(transcript_tokens: list[str], query_tokens: list[str]) -> list[MatchCandidate]:
-    if not query_tokens or len(query_tokens) > len(transcript_tokens):
-        return []
-    candidates = []
-    query_length = len(query_tokens)
-    for index, token in enumerate(transcript_tokens):
-        if token == query_tokens[0] and transcript_tokens[index:index + query_length] == query_tokens:
-            candidates.append(MatchCandidate(index, index + query_length, 1.0, True))
-    return candidates
+def validate_annotated_transcript(
+    original_transcript: str,
+    annotated_text: str,
+) -> list[str]:
+    """
+    Validate the LLM response.
 
+    Requirements:
+    1. Tags must be correctly paired.
+    2. Only exact <lang_time> tags are supported.
+    3. Removing tags must preserve the original transcript.
+    4. Only whitespace normalization is allowed.
+    """
+    segments = extract_foreign_segments(annotated_text)
 
-def find_fuzzy_candidates(transcript_tokens: list[str], query_tokens: list[str]) -> list[MatchCandidate]:
-    """Conservative fallback for minor ASR/LLM text differences."""
-    if not query_tokens or not transcript_tokens:
-        return []
-    query_length = len(query_tokens)
-    tolerance = max(1, min(5, round(query_length * 0.05)))
-    min_length = max(1, query_length - tolerance)
-    max_length = min(len(transcript_tokens), query_length + tolerance)
-    candidates = []
-    for window_length in range(min_length, max_length + 1):
-        for start in range(len(transcript_tokens) - window_length + 1):
-            window = transcript_tokens[start:start + window_length]
-            score = SequenceMatcher(None, query_tokens, window, autojunk=False).ratio()
-            if score >= FUZZY_MATCH_THRESHOLD:
-                candidates.append(MatchCandidate(start, start + window_length, score, False))
-    candidates.sort(key=lambda item: item.score, reverse=True)
-    deduplicated = []
-    for candidate in candidates:
-        if not any(candidate.start_index < other.end_index and other.start_index < candidate.end_index
-                   for other in deduplicated):
-            deduplicated.append(candidate)
-    return deduplicated
+    restored_transcript = remove_lang_time_tags(annotated_text)
 
+    original_normalized = normalize_whitespace(original_transcript)
+    restored_normalized = normalize_whitespace(restored_transcript)
 
-def get_context(tokens: list[str], start: int, end: int, count: int = CONTEXT_WORDS) -> tuple[list[str], list[str]]:
-    return tokens[max(0, start - count):start], tokens[end:end + count]
+    if original_normalized != restored_normalized:
+        raise ValueError(
+            "LLM изменила исходную транскрипцию. "
+            "После удаления тегов <lang_time> текст не совпадает "
+            "с оригиналом."
+        )
 
-
-def candidate_to_word_range(candidate: MatchCandidate, record_indices: list[int]) -> tuple[int, int]:
-    covered = record_indices[candidate.start_index:candidate.end_index]
-    return min(covered), max(covered)
-
-
-def align_segment(segment_text: str, prepared_words: list[dict[str, Any]],
-                  transcript_tokens: list[str], record_indices: list[int]) -> dict[str, Any]:
-    query_tokens = tokenize(segment_text)
-    if not query_tokens:
-        return {"status": "not_found", "reason": "empty_after_normalization", "matched_words_count": 0}
-
-    candidates = find_exact_candidates(transcript_tokens, query_tokens)
-    match_type = "exact"
-    if not candidates:
-        candidates = find_fuzzy_candidates(transcript_tokens, query_tokens)
-        match_type = "fuzzy"
-    if not candidates:
-        return {"status": "not_found", "reason": "no_text_match", "matched_words_count": 0}
-
-    # Without context returned by the extractor, repeated identical occurrences
-    # cannot safely be distinguished. Never select one arbitrarily.
-    if len(candidates) > 1:
-        candidate_ranges = []
-        for candidate in candidates:
-            first, last = candidate_to_word_range(candidate, record_indices)
-            left, right = get_context(transcript_tokens, candidate.start_index, candidate.end_index)
-            candidate_ranges.append({
-                "start_word_id": prepared_words[first]["source"].get("id"),
-                "end_word_id": prepared_words[last]["source"].get("id"),
-                "left_context": left,
-                "right_context": right,
-                "score": round(candidate.score, 4),
-            })
-        return {"status": "ambiguous", "reason": "multiple_occurrences_without_external_context",
-                "match_type": match_type, "matched_words_count": len(query_tokens),
-                "candidates": candidate_ranges}
-
-    candidate = candidates[0]
-    first_index, last_index = candidate_to_word_range(candidate, record_indices)
-    first_word = prepared_words[first_index]["source"]
-    last_word = prepared_words[last_index]["source"]
-    left, right = get_context(transcript_tokens, candidate.start_index, candidate.end_index)
-    matched_records = set(record_indices[candidate.start_index:candidate.end_index])
-    return {
-        "status": "matched", "match_type": match_type, "score": round(candidate.score, 4),
-        "start_word_id": first_word.get("id"), "end_word_id": last_word.get("id"),
-        "matched_words_count": len(matched_records),
-        "audio": {"start": prepared_words[first_index]["start"],
-                  "finish": prepared_words[last_index]["end"]},
-        "left_context": left, "right_context": right,
-    }
+    return segments
 
 
 def call_foreign_extractor(
     client: GigaChatClient,
     transcript: str,
-) -> tuple[str, str]:
+) -> tuple[str, list[str]]:
+    """
+    Request the annotated transcript from LLM.
 
+    Retry the entire request and validation process up to MAX_RETRIES.
+    """
     last_error = None
 
     for attempt in range(1, MAX_RETRIES + 1):
-
         try:
             print(
                 f"[LLM] Request attempt {attempt}/{MAX_RETRIES}"
             )
 
-            # Send request to LLM
             response = client.invoke(
                 system_prompt=system_prompt,
                 user_prompt=transcript,
             )
 
-            # Validate and parse JSON response
-            parsed = extract_json_object(response)
+            annotated_text = clean_model_response(response)
 
-            extracted_text = parsed.get("text")
+            segments = validate_annotated_transcript(
+                original_transcript=transcript,
+                annotated_text=annotated_text,
+            )
 
-            if extracted_text is None:
-                extracted_text = ""
+            print(
+                f"[LLM] Request successful on attempt {attempt}"
+            )
+            print(
+                f"[LLM] Foreign segments detected: {len(segments)}"
+            )
 
-            elif not isinstance(extracted_text, str):
-                raise ValueError(
-                    "Поле 'text' должно быть строкой или null, "
-                    f"получено: {type(extracted_text).__name__}"
-                )
-
-            print(f"[LLM] Request successful on attempt {attempt}")
-
-            return extracted_text.strip(), response
+            return annotated_text, segments
 
         except Exception as error:
-
             last_error = error
 
             print(
@@ -255,7 +270,6 @@ def call_foreign_extractor(
                 file=sys.stderr,
             )
 
-            # Wait before the next attempt
             if attempt < MAX_RETRIES:
                 print(
                     f"[LLM] Retrying in {RETRY_DELAY} second(s)..."
@@ -268,36 +282,384 @@ def call_foreign_extractor(
     ) from last_error
 
 
-def write_json(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = path.with_suffix(path.suffix + ".tmp")
-    with temporary_path.open("w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=4)
+# ---------------------------------------------------------------------
+# Node 03 word preparation
+# ---------------------------------------------------------------------
+
+def prepare_words(words_data: Any) -> list[dict[str, Any]]:
+    if not isinstance(words_data, list):
+        raise ValueError("Поле 'words' должно быть массивом")
+
+    prepared = []
+
+    for position, item in enumerate(words_data):
+        if not isinstance(item, dict):
+            continue
+
+        word = item.get("word")
+        start = item.get("start")
+        end = item.get("end")
+
+        if not isinstance(word, str) or not word.strip():
+            continue
+
+        try:
+            start = float(start)
+            end = float(end)
+        except (TypeError, ValueError):
+            continue
+
+        if end < start:
+            continue
+
+        normalized = tokenize(word)
+
+        if not normalized:
+            continue
+
+        prepared.append({
+            "source": item,
+            "position": position,
+            "tokens": normalized,
+            "start": start,
+            "end": end,
+        })
+
+    return prepared
+
+
+def flatten_word_tokens(
+    prepared_words: list[dict[str, Any]],
+) -> tuple[list[str], list[int]]:
+    tokens = []
+    record_indices = []
+
+    for record_index, record in enumerate(prepared_words):
+        for token in record["tokens"]:
+            tokens.append(token)
+            record_indices.append(record_index)
+
+    return tokens, record_indices
+
+
+# ---------------------------------------------------------------------
+# Text alignment
+# ---------------------------------------------------------------------
+
+def find_exact_candidates(
+    transcript_tokens: list[str],
+    query_tokens: list[str],
+) -> list[MatchCandidate]:
+
+    if not query_tokens or len(query_tokens) > len(transcript_tokens):
+        return []
+
+    candidates = []
+    query_length = len(query_tokens)
+
+    for index, token in enumerate(transcript_tokens):
+        if (
+            token == query_tokens[0]
+            and transcript_tokens[index:index + query_length] == query_tokens
+        ):
+            candidates.append(
+                MatchCandidate(
+                    start_index=index,
+                    end_index=index + query_length,
+                    score=1.0,
+                    exact=True,
+                )
+            )
+
+    return candidates
+
+
+def find_fuzzy_candidates(
+    transcript_tokens: list[str],
+    query_tokens: list[str],
+) -> list[MatchCandidate]:
+    """Conservative fallback for minor ASR/LLM text differences."""
+
+    if not query_tokens or not transcript_tokens:
+        return []
+
+    query_length = len(query_tokens)
+
+    tolerance = max(
+        1,
+        min(5, round(query_length * 0.05)),
+    )
+
+    min_length = max(1, query_length - tolerance)
+    max_length = min(
+        len(transcript_tokens),
+        query_length + tolerance,
+    )
+
+    candidates = []
+
+    for window_length in range(min_length, max_length + 1):
+        for start in range(
+            len(transcript_tokens) - window_length + 1
+        ):
+            window = transcript_tokens[
+                start:start + window_length
+            ]
+
+            score = SequenceMatcher(
+                None,
+                query_tokens,
+                window,
+                autojunk=False,
+            ).ratio()
+
+            if score >= FUZZY_MATCH_THRESHOLD:
+                candidates.append(
+                    MatchCandidate(
+                        start_index=start,
+                        end_index=start + window_length,
+                        score=score,
+                        exact=False,
+                    )
+                )
+
+    candidates.sort(
+        key=lambda item: item.score,
+        reverse=True,
+    )
+
+    deduplicated = []
+
+    for candidate in candidates:
+        overlaps = any(
+            candidate.start_index < other.end_index
+            and other.start_index < candidate.end_index
+            for other in deduplicated
+        )
+
+        if not overlaps:
+            deduplicated.append(candidate)
+
+    return deduplicated
+
+
+def get_context(
+    tokens: list[str],
+    start: int,
+    end: int,
+    count: int = CONTEXT_WORDS,
+) -> tuple[list[str], list[str]]:
+
+    left = tokens[max(0, start - count):start]
+    right = tokens[end:end + count]
+
+    return left, right
+
+
+def candidate_to_word_range(
+    candidate: MatchCandidate,
+    record_indices: list[int],
+) -> tuple[int, int]:
+
+    covered = record_indices[
+        candidate.start_index:candidate.end_index
+    ]
+
+    return min(covered), max(covered)
+
+
+def align_segment(
+    segment_text: str,
+    prepared_words: list[dict[str, Any]],
+    transcript_tokens: list[str],
+    record_indices: list[int],
+) -> dict[str, Any]:
+
+    query_tokens = tokenize(segment_text)
+
+    if not query_tokens:
+        return {
+            "status": "not_found",
+            "reason": "empty_after_normalization",
+            "matched_words_count": 0,
+        }
+
+    candidates = find_exact_candidates(
+        transcript_tokens,
+        query_tokens,
+    )
+
+    match_type = "exact"
+
+    if not candidates:
+        candidates = find_fuzzy_candidates(
+            transcript_tokens,
+            query_tokens,
+        )
+        match_type = "fuzzy"
+
+    if not candidates:
+        return {
+            "status": "not_found",
+            "reason": "no_text_match",
+            "matched_words_count": 0,
+        }
+
+    # If the same segment occurs multiple times, do not select
+    # an occurrence arbitrarily.
+    if len(candidates) > 1:
+        candidate_ranges = []
+
+        for candidate in candidates:
+            first, last = candidate_to_word_range(
+                candidate,
+                record_indices,
+            )
+
+            left, right = get_context(
+                transcript_tokens,
+                candidate.start_index,
+                candidate.end_index,
+            )
+
+            candidate_ranges.append({
+                "start_word_id": prepared_words[first]["source"].get("id"),
+                "end_word_id": prepared_words[last]["source"].get("id"),
+                "left_context": left,
+                "right_context": right,
+                "score": round(candidate.score, 4),
+            })
+
+        return {
+            "status": "ambiguous",
+            "reason": "multiple_occurrences",
+            "match_type": match_type,
+            "matched_words_count": len(query_tokens),
+            "candidates": candidate_ranges,
+        }
+
+    candidate = candidates[0]
+
+    first_index, last_index = candidate_to_word_range(
+        candidate,
+        record_indices,
+    )
+
+    first_word = prepared_words[first_index]["source"]
+    last_word = prepared_words[last_index]["source"]
+
+    left, right = get_context(
+        transcript_tokens,
+        candidate.start_index,
+        candidate.end_index,
+    )
+
+    matched_records = set(
+        record_indices[
+            candidate.start_index:candidate.end_index
+        ]
+    )
+
+    return {
+        "status": "matched",
+        "match_type": match_type,
+        "score": round(candidate.score, 4),
+        "start_word_id": first_word.get("id"),
+        "end_word_id": last_word.get("id"),
+        "matched_words_count": len(matched_records),
+        "audio": {
+            "start": prepared_words[first_index]["start"],
+            "finish": prepared_words[last_index]["end"],
+        },
+        "left_context": left,
+        "right_context": right,
+    }
+
+
+# ---------------------------------------------------------------------
+# JSON output
+# ---------------------------------------------------------------------
+
+def write_json(
+    path: Path,
+    data: dict[str, Any],
+) -> None:
+
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    temporary_path = path.with_suffix(
+        path.suffix + ".tmp"
+    )
+
+    with temporary_path.open(
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(
+            data,
+            file,
+            ensure_ascii=False,
+            indent=4,
+        )
+
     temporary_path.replace(path)
 
 
-def process_file(input_path: Path, output_dir: Path, client: GigaChatClient,
-                 overwrite: bool = False) -> dict[str, Any]:
-    output_path = output_dir / input_path.name
-    if output_path.exists() and not overwrite:
-        return {"filename": input_path.stem, "status": "skipped", "reason": "output_exists",
-                "output_path": str(output_path)}
+# ---------------------------------------------------------------------
+# File processing
+# ---------------------------------------------------------------------
 
-    with input_path.open("r", encoding="utf-8") as file:
+def process_file(
+    input_path: Path,
+    output_dir: Path,
+    client: GigaChatClient,
+    overwrite: bool = False,
+) -> dict[str, Any]:
+
+    output_path = output_dir / input_path.name
+
+    if output_path.exists() and not overwrite:
+        return {
+            "filename": input_path.stem,
+            "status": "skipped",
+            "reason": "output_exists",
+            "output_path": str(output_path),
+        }
+
+    with input_path.open(
+        "r",
+        encoding="utf-8",
+    ) as file:
         data = json.load(file)
+
     if not isinstance(data, dict):
-        raise ValueError("Корневой элемент Node 03 JSON должен быть объектом")
+        raise ValueError(
+            "Корневой элемент Node 03 JSON должен быть объектом"
+        )
 
     filename = data.get("filename") or input_path.stem
     metadata = data.get("metadata") or {}
     transcription = data.get("transcription") or {}
-    transcript = transcription.get("node_01_e2e")
-    if not isinstance(transcript, str) or not transcript.strip():
-        raise ValueError("В Node 03 отсутствует transcription.node_01_e2e")
 
-    # If extraction is empty, do not prepare words or run alignment.
-    extracted_text, _raw_response = call_foreign_extractor(client, transcript)
-    segments = split_foreign_segments(extracted_text)
+    transcript = transcription.get("node_01_e2e")
+
+    if not isinstance(transcript, str) or not transcript.strip():
+        raise ValueError(
+            "В Node 03 отсутствует transcription.node_01_e2e"
+        )
+
+    # -------------------------------------------------------------
+    # 1. LLM annotation and extraction of <lang_time> segments
+    # -------------------------------------------------------------
+
+    annotated_text, segments = call_foreign_extractor(
+        client,
+        transcript,
+    )
+
     result = {
         "filename": filename,
         "metadata": {
@@ -308,39 +670,95 @@ def process_file(input_path: Path, output_dir: Path, client: GigaChatClient,
             "foreign_segments_count": len(segments),
             "matched_segments_count": 0,
             "unmatched_segments_count": 0,
-            "status": "no_foreign_content" if not segments else "success",
+            "status": (
+                "no_foreign_content"
+                if not segments
+                else "success"
+            ),
         },
-        "extraction": {"text": extracted_text, "separator": JOIN_TOKEN},
+        "extraction": {
+            "annotated_text": annotated_text,
+            "tag": "lang_time",
+        },
         "foreign_segments": [],
     }
 
+    # -------------------------------------------------------------
+    # 2. No foreign content
+    # -------------------------------------------------------------
+
     if not segments:
         write_json(output_path, result)
-        return {"filename": filename, "status": "no_foreign_content",
-                "foreign_segments_count": 0, "output_path": str(output_path)}
 
-    prepared_words = prepare_words(data.get("words"))
-    transcript_tokens, record_indices = flatten_word_tokens(prepared_words)
+        return {
+            "filename": filename,
+            "status": "no_foreign_content",
+            "foreign_segments_count": 0,
+            "output_path": str(output_path),
+        }
+
+    # -------------------------------------------------------------
+    # 3. Prepare Node 03 word-level timestamps
+    # -------------------------------------------------------------
+
+    prepared_words = prepare_words(
+        data.get("words")
+    )
+
+    transcript_tokens, record_indices = flatten_word_tokens(
+        prepared_words
+    )
+
     if not prepared_words or not transcript_tokens:
-        raise ValueError("В Node 03 отсутствуют пригодные word-level timestamps")
+        raise ValueError(
+            "В Node 03 отсутствуют пригодные word-level timestamps"
+        )
+
+    # -------------------------------------------------------------
+    # 4. Align each foreign segment to Node 03 words
+    # -------------------------------------------------------------
 
     for segment_id, segment_text in enumerate(segments):
-        alignment = align_segment(segment_text, prepared_words, transcript_tokens, record_indices)
-        segment_result = {"id": segment_id, "text": segment_text, "alignment": alignment}
+
+        alignment = align_segment(
+            segment_text=segment_text,
+            prepared_words=prepared_words,
+            transcript_tokens=transcript_tokens,
+            record_indices=record_indices,
+        )
+
+        segment_result = {
+            "id": segment_id,
+            "text": segment_text,
+            "alignment": alignment,
+        }
+
         if alignment.get("status") == "matched":
             segment_result["audio"] = alignment.pop("audio")
+
             result["metadata"]["matched_segments_count"] += 1
+
         else:
             result["metadata"]["unmatched_segments_count"] += 1
+
         result["foreign_segments"].append(segment_result)
+
+    # -------------------------------------------------------------
+    # 5. Final status
+    # -------------------------------------------------------------
 
     if result["metadata"]["unmatched_segments_count"]:
         result["metadata"]["status"] = (
-            "partial" if result["metadata"]["matched_segments_count"] else "alignment_failed"
+            "partial"
+            if result["metadata"]["matched_segments_count"]
+            else "alignment_failed"
         )
+
     write_json(output_path, result)
+
     return {
-        "filename": filename, "status": result["metadata"]["status"],
+        "filename": filename,
+        "status": result["metadata"]["status"],
         "foreign_segments_count": len(segments),
         "matched_segments_count": result["metadata"]["matched_segments_count"],
         "unmatched_segments_count": result["metadata"]["unmatched_segments_count"],
@@ -348,70 +766,198 @@ def process_file(input_path: Path, output_dir: Path, client: GigaChatClient,
     }
 
 
-def run_foreign_content(input_dir: str = DEFAULT_INPUT_DIR, output_dir: str = DEFAULT_OUTPUT_DIR,
-                        provider: str = DEFAULT_PROVIDER, model: str = DEFAULT_MODEL,
-                        temperature: float = DEFAULT_TEMPERATURE,
-                        overwrite: bool = False) -> dict[str, Any]:
-    input_path, output_path = Path(input_dir), Path(output_dir)
+# ---------------------------------------------------------------------
+# Batch processing
+# ---------------------------------------------------------------------
+
+def run_foreign_content(
+    input_dir: str = DEFAULT_INPUT_DIR,
+    output_dir: str = DEFAULT_OUTPUT_DIR,
+    provider: str = DEFAULT_PROVIDER,
+    model: str = DEFAULT_MODEL,
+    temperature: float = DEFAULT_TEMPERATURE,
+    overwrite: bool = False,
+) -> dict[str, Any]:
+
+    input_path = Path(input_dir)
+    output_path = Path(output_dir)
+
     if not input_path.exists():
-        raise FileNotFoundError(f"Входная директория не найдена: {input_path}")
-    json_files = sorted(path for path in input_path.glob("*.json") if path.is_file())
+        raise FileNotFoundError(
+            f"Входная директория не найдена: {input_path}"
+        )
+
+    json_files = sorted(
+        path
+        for path in input_path.glob("*.json")
+        if path.is_file()
+    )
+
     if not json_files:
-        print(f"[WARN] JSON-файлы не найдены: {input_path}")
-        return {"total": 0, "success": 0, "no_foreign_content": 0, "skipped": 0, "failed": 0, "results": []}
+        print(
+            f"[WARN] JSON-файлы не найдены: {input_path}"
+        )
+
+        return {
+            "total": 0,
+            "success": 0,
+            "no_foreign_content": 0,
+            "skipped": 0,
+            "failed": 0,
+            "results": [],
+        }
 
     print("=" * 72)
     print("NODE 04 — FOREIGN CONTENT EXTRACTION")
     print(f"Input: {input_path} | Output: {output_path}")
-    print(f"Provider: {provider} | Model: {model} | Files: {len(json_files)}")
+    print(
+        f"Provider: {provider} | Model: {model} | "
+        f"Files: {len(json_files)}"
+    )
     print("=" * 72)
 
-    client = GigaChatClient(provider=provider, model=model, temperature=temperature)
+    client = GigaChatClient(
+        provider=provider,
+        model=model,
+        temperature=temperature,
+    )
+
     results = []
-    for index, file_path in enumerate(json_files, start=1):
-        print(f"\n[{index}/{len(json_files)}] {file_path.name}")
+
+    for index, file_path in enumerate(
+        json_files,
+        start=1,
+    ):
+        print(
+            f"\n[{index}/{len(json_files)}] {file_path.name}"
+        )
+
         try:
-            item = process_file(file_path, output_path, client, overwrite)
+            item = process_file(
+                input_path=file_path,
+                output_dir=output_path,
+                client=client,
+                overwrite=overwrite,
+            )
+
             results.append(item)
-            print(f"[{item['status'].upper()}] foreign={item.get('foreign_segments_count', 0)}, "
-                  f"matched={item.get('matched_segments_count', 0)}, "
-                  f"unmatched={item.get('unmatched_segments_count', 0)}")
+
+            print(
+                f"[{item['status'].upper()}] "
+                f"foreign={item.get('foreign_segments_count', 0)}, "
+                f"matched={item.get('matched_segments_count', 0)}, "
+                f"unmatched={item.get('unmatched_segments_count', 0)}"
+            )
+
         except Exception as error:
-            results.append({"filename": file_path.stem, "status": "error", "error": str(error)})
-            print(f"[ERROR] {error}", file=sys.stderr)
+            results.append({
+                "filename": file_path.stem,
+                "status": "error",
+                "error": str(error),
+            })
+
+            print(
+                f"[ERROR] {error}",
+                file=sys.stderr,
+            )
 
     summary = {
         "total": len(results),
-        "success": sum(item["status"] in {"success", "partial"} for item in results),
-        "no_foreign_content": sum(item["status"] == "no_foreign_content" for item in results),
-        "skipped": sum(item["status"] == "skipped" for item in results),
-        "failed": sum(item["status"] in {"error", "alignment_failed"} for item in results),
+        "success": sum(
+            item["status"] in {"success", "partial"}
+            for item in results
+        ),
+        "no_foreign_content": sum(
+            item["status"] == "no_foreign_content"
+            for item in results
+        ),
+        "skipped": sum(
+            item["status"] == "skipped"
+            for item in results
+        ),
+        "failed": sum(
+            item["status"] in {"error", "alignment_failed"}
+            for item in results
+        ),
         "results": results,
     }
-    print("\n" + "=" * 72 + "\nNODE 04 SUMMARY")
-    for key in ("total", "success", "no_foreign_content", "skipped", "failed"):
+
+    print(
+        "\n" + "=" * 72 + "\nNODE 04 SUMMARY"
+    )
+
+    for key in (
+        "total",
+        "success",
+        "no_foreign_content",
+        "skipped",
+        "failed",
+    ):
         print(f"{key}: {summary[key]}")
+
     print("=" * 72)
+
     return summary
 
 
+# ---------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Node 04: extract foreign text and align timestamps")
-    parser.add_argument("--input-dir", default=DEFAULT_INPUT_DIR)
-    parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)
-    parser.add_argument("--provider", default=DEFAULT_PROVIDER)
-    parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--temperature", type=float, default=DEFAULT_TEMPERATURE)
-    parser.add_argument("--overwrite", action="store_true")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Node 04: detect foreign content using <lang_time> "
+            "and align it to word timestamps"
+        )
+    )
+
+    parser.add_argument(
+        "--input-dir",
+        default=DEFAULT_INPUT_DIR,
+    )
+
+    parser.add_argument(
+        "--output-dir",
+        default=DEFAULT_OUTPUT_DIR,
+    )
+
+    parser.add_argument(
+        "--provider",
+        default=DEFAULT_PROVIDER,
+    )
+
+    parser.add_argument(
+        "--model",
+        default=DEFAULT_MODEL,
+    )
+
+    parser.add_argument(
+        "--temperature",
+        type=float,
+        default=DEFAULT_TEMPERATURE,
+    )
+
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+    )
+
     return parser
 
 
 def main() -> None:
     args = build_parser().parse_args()
+
     summary = run_foreign_content(
-        input_dir=args.input_dir, output_dir=args.output_dir, provider=args.provider,
-        model=args.model, temperature=args.temperature, overwrite=args.overwrite,
+        input_dir=args.input_dir,
+        output_dir=args.output_dir,
+        provider=args.provider,
+        model=args.model,
+        temperature=args.temperature,
+        overwrite=args.overwrite,
     )
+
     if summary["failed"] > 0:
         raise SystemExit(1)
 
