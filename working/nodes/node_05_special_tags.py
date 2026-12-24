@@ -338,48 +338,75 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     }
 
 
+
 def validate_model_text(
     cleaned_text: str,
     annotated_text: str,
-) -> dict[str, Any]:
+) -> tuple[str, dict[str, Any]]:
     """
-    Validate the tagged text and make sure that removing all special
-    tags restores the original cleaned transcript exactly.
+    Validate tagged text.
+
+    Allows differences only in leading/trailing whitespace.
+    Restores the exact original boundary whitespace before
+    calculating positions.
+
+    All internal characters must match exactly.
     """
 
     parsed = parse_special_tags(annotated_text)
-
     reconstructed_text = parsed["plain_text"]
 
-    if reconstructed_text != cleaned_text:
-        # Find the first difference for useful diagnostics.
-        limit = min(len(cleaned_text), len(reconstructed_text))
+    # Determine original boundary whitespace.
+    original_prefix = re.match(r"^\s*", cleaned_text).group(0)
+    original_suffix = re.search(r"\s*$", cleaned_text).group(0)
+
+    # Determine model boundary whitespace.
+    model_prefix = re.match(r"^\s*", reconstructed_text).group(0)
+    model_suffix = re.search(r"\s*$", reconstructed_text).group(0)
+
+    original_core_end = len(cleaned_text) - len(original_suffix)
+    model_core_end = len(reconstructed_text) - len(model_suffix)
+
+    original_core = cleaned_text[len(original_prefix):original_core_end]
+    model_core = reconstructed_text[len(model_prefix):model_core_end]
+
+    if original_core != model_core:
+        limit = min(len(original_core), len(model_core))
+
         difference_index = next(
             (
                 index
                 for index in range(limit)
-                if cleaned_text[index] != reconstructed_text[index]
+                if original_core[index] != model_core[index]
             ),
             limit,
         )
 
-        expected = cleaned_text[
-            max(0, difference_index - 40):difference_index + 80
-        ]
-        actual = reconstructed_text[
-            max(0, difference_index - 40):difference_index + 80
-        ]
-
         raise ValueError(
-            "LLM изменила исходный очищенный текст.\n"
-            f"Первое отличие на позиции: {difference_index}\n"
-            f"Оригинал: {expected!r}\n"
-            f"Ответ:    {actual!r}\n"
-            f"Длина оригинала: {len(cleaned_text)}\n"
-            f"Длина ответа: {len(reconstructed_text)}"
+            "LLM изменила исходный текст.\n"
+            f"Первое отличие: {difference_index}\n"
+            f"Оригинал: {original_core[max(0, difference_index - 40):difference_index + 80]!r}\n"
+            f"Ответ: {model_core[max(0, difference_index - 40):difference_index + 80]!r}\n"
         )
 
-    return parsed["tags"]
+    # Restore exact original boundary whitespace.
+    restored_annotated_text = (
+        original_prefix
+        + annotated_text[len(model_prefix):len(annotated_text) - len(model_suffix)
+                         if model_suffix else len(annotated_text)]
+        + original_suffix
+    )
+
+    # Parse again because positions must refer to the restored text.
+    restored_parsed = parse_special_tags(restored_annotated_text)
+
+    if restored_parsed["plain_text"] != cleaned_text:
+        raise ValueError(
+            "Не удалось восстановить исходный текст после обработки "
+            "граничных пробелов."
+        )
+
+    return restored_annotated_text, restored_parsed["tags"]
 
 
 # ============================================================
@@ -504,7 +531,7 @@ def process_file(
 
     # 3. Validate and extract tag positions.
     if model_annotated_text:
-        tag_arrays = validate_model_text(
+        model_annotated_text, tag_arrays = validate_model_text(
             cleaned_text=cleaned_text,
             annotated_text=model_annotated_text,
         )
