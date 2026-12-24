@@ -8,6 +8,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+import sys
+from pathlib import Path
+
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+
+sys.path.insert(0, str(WORKSPACE_ROOT))
+
 from nodes.node_01_transcription import run_transcription
 from nodes.node_02_diarization import run_diarization
 from nodes.node_03_word_timestamps import run_word_timestamps
