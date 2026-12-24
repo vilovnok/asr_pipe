@@ -224,6 +224,43 @@ def validate_annotated_transcript(
     return segments
 
 
+import difflib
+
+
+def show_transcript_diff(original: str, annotated: str):
+    restored = remove_lang_time_tags(annotated)
+
+    original = normalize_whitespace(original)
+    restored = normalize_whitespace(restored)
+
+    if original == restored:
+        print("[VALIDATION] Transcription matches.")
+        return
+
+    matcher = difflib.SequenceMatcher(
+        None,
+        original,
+        restored,
+        autojunk=False,
+    )
+
+    print("[VALIDATION] First differences:")
+
+    count = 0
+
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+
+        print(f"\nType: {tag}")
+        print(f"Original: {original[max(0, i1-60):i2+60]}")
+        print(f"LLM:      {restored[max(0, j1-60):j2+60]}")
+
+        count += 1
+        if count >= 5:
+            break
+
+
 def call_foreign_extractor(
     client: GigaChatClient,
     transcript: str,
@@ -247,7 +284,12 @@ def call_foreign_extractor(
             )
 
             annotated_text = clean_model_response(response)
-
+            
+            show_transcript_diff(
+                original_transcript=transcript,
+                annotated_text=annotated_text,
+            )
+            
             segments = validate_annotated_transcript(
                 original_transcript=transcript,
                 annotated_text=annotated_text,
