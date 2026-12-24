@@ -4,6 +4,10 @@ import argparse
 import os
 import sys
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from nodes.node_01_transcription import run_transcription
 from nodes.node_02_diarization import run_diarization
 
