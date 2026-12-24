@@ -35,7 +35,7 @@ from prompt.special_tags_markup import system_prompt
 DEFAULT_INPUT_DIR = "./results/node_04"
 DEFAULT_OUTPUT_DIR = "./results/node_05"
 
-DEFAULT_PROVIDER = "sigma"
+DEFAULT_PROVIDER = "direct"
 DEFAULT_MODEL = "GigaChat-4-708B-A41B"
 DEFAULT_TEMPERATURE = 0.1
 
