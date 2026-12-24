@@ -455,3 +455,6 @@ if __name__ == "__main__":
 #
 # python main.py \
 #     --overwrite
+
+
+# python -c "import sys; sys.path.insert(0, '../'); from llm import GigaChatClient; print('LLM IMPORT OK')"
