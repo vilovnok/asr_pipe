@@ -11,7 +11,15 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
-from asr_pipe.llm import GigaChatClient
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+LLM_PROJECT_ROOT = PROJECT_ROOT.parent
+
+sys.path.insert(0, str(LLM_PROJECT_ROOT))
+
+from llm import GigaChatClient
 from prompt.extract_foreign_content_prompt import system_prompt
 
 JOIN_TOKEN = "[JOIN]"
