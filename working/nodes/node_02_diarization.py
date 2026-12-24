@@ -206,7 +206,7 @@ class DiarizationModel:
 
         self.pipeline = Pipeline.from_pretrained(
             DIARIZATION_MODEL,
-            oken=self.hf_token,
+            token=self.hf_token,
         )
 
         self.pipeline.to(torch.device(self.device))
