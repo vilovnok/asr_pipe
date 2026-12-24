@@ -338,76 +338,157 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     }
 
 
+def restore_boundary_whitespace(
+    annotated_text: str,
+    original_prefix: str,
+    original_suffix: str,
+) -> str:
+    """
+    Восстанавливает исходные начальные и конечные пробелы
+    в annotated-тексте, не затрагивая специальные теги.
+
+    Внутренние пробелы и символы не изменяются.
+    """
+
+    tag_pattern = re.compile(
+        r"</?(?:fio|name|repeat|filler|miss)>"
+    )
+
+    tokens = re.split(
+        f"({tag_pattern.pattern})",
+        annotated_text,
+    )
+
+    # Восстанавливаем начальные пробелы.
+    for i, token in enumerate(tokens):
+        if not token or tag_pattern.fullmatch(token):
+            continue
+
+        stripped = token.lstrip()
+
+        if stripped:
+            tokens[i] = original_prefix + stripped
+            break
+
+        tokens[i] = ""
+
+    # Восстанавливаем конечные пробелы.
+    for i in range(len(tokens) - 1, -1, -1):
+        token = tokens[i]
+
+        if not token or tag_pattern.fullmatch(token):
+            continue
+
+        stripped = token.rstrip()
+
+        if stripped:
+            tokens[i] = stripped + original_suffix
+            break
+
+        tokens[i] = ""
+
+    return "".join(tokens)
+
 
 def validate_model_text(
     cleaned_text: str,
     annotated_text: str,
 ) -> tuple[str, dict[str, Any]]:
     """
-    Validate tagged text.
+    Проверяет сохранность исходного текста.
 
-    Allows differences only in leading/trailing whitespace.
-    Restores the exact original boundary whitespace before
-    calculating positions.
-
-    All internal characters must match exactly.
+    Правила:
+    - Внутренние отличия запрещены.
+    - Начальные и конечные пробелы могут отсутствовать
+      в ответе модели.
+    - Исходные граничные пробелы восстанавливаются.
+    - Позиции тегов рассчитываются относительно cleaned_text.
     """
 
+    # Сначала проверяем корректность структуры тегов.
     parsed = parse_special_tags(annotated_text)
     reconstructed_text = parsed["plain_text"]
 
-    # Determine original boundary whitespace.
-    original_prefix = re.match(r"^\s*", cleaned_text).group(0)
-    original_suffix = re.search(r"\s*$", cleaned_text).group(0)
+    # Исходные граничные пробелы.
+    original_prefix = cleaned_text[
+        :len(cleaned_text) - len(cleaned_text.lstrip())
+    ]
+    original_suffix = cleaned_text[
+        len(cleaned_text.rstrip()):
+    ]
 
-    # Determine model boundary whitespace.
-    model_prefix = re.match(r"^\s*", reconstructed_text).group(0)
-    model_suffix = re.search(r"\s*$", reconstructed_text).group(0)
+    # Граничные пробелы ответа модели.
+    model_prefix = reconstructed_text[
+        :len(reconstructed_text) - len(reconstructed_text.lstrip())
+    ]
+    model_suffix = reconstructed_text[
+        len(reconstructed_text.rstrip()):
+    ]
 
-    original_core_end = len(cleaned_text) - len(original_suffix)
-    model_core_end = len(reconstructed_text) - len(model_suffix)
+    # Убираем только внешние пробелы для сравнения.
+    original_core = cleaned_text[
+        len(original_prefix):
+        len(cleaned_text) - len(original_suffix)
+    ]
 
-    original_core = cleaned_text[len(original_prefix):original_core_end]
-    model_core = reconstructed_text[len(model_prefix):model_core_end]
+    model_core = reconstructed_text[
+        len(model_prefix):
+        len(reconstructed_text) - len(model_suffix)
+    ]
 
+    # Не допускаем неоднозначной обработки строк,
+    # состоящих исключительно из пробельных символов.
+    if not original_core or not model_core:
+        if reconstructed_text != cleaned_text:
+            raise ValueError(
+                "LLM изменила исходный текст, "
+                "состоящий только из пробельных символов."
+            )
+
+        return annotated_text, parsed["tags"]
+
+    # Строгое сравнение содержимого.
     if original_core != model_core:
         limit = min(len(original_core), len(model_core))
 
         difference_index = next(
             (
-                index
-                for index in range(limit)
-                if original_core[index] != model_core[index]
+                i
+                for i in range(limit)
+                if original_core[i] != model_core[i]
             ),
             limit,
         )
 
         raise ValueError(
-            "LLM изменила исходный текст.\n"
-            f"Первое отличие: {difference_index}\n"
-            f"Оригинал: {original_core[max(0, difference_index - 40):difference_index + 80]!r}\n"
-            f"Ответ: {model_core[max(0, difference_index - 40):difference_index + 80]!r}\n"
+            "LLM изменила исходный очищенный текст.\n"
+            f"Первое отличие на позиции: {difference_index}\n"
+            f"Оригинал: "
+            f"{original_core[max(0, difference_index - 40):difference_index + 80]!r}\n"
+            f"Ответ: "
+            f"{model_core[max(0, difference_index - 40):difference_index + 80]!r}\n"
+            f"Длина оригинала: {len(original_core)}\n"
+            f"Длина ответа: {len(model_core)}"
         )
 
-    # Restore exact original boundary whitespace.
-    restored_annotated_text = (
-        original_prefix
-        + annotated_text[len(model_prefix):len(annotated_text) - len(model_suffix)
-                         if model_suffix else len(annotated_text)]
-        + original_suffix
+    # Восстанавливаем исходные граничные пробелы.
+    restored_annotated_text = restore_boundary_whitespace(
+        annotated_text=annotated_text,
+        original_prefix=original_prefix,
+        original_suffix=original_suffix,
     )
 
-    # Parse again because positions must refer to the restored text.
+    # Повторно разбираем восстановленный текст.
     restored_parsed = parse_special_tags(restored_annotated_text)
 
+    # Финальная строгая проверка.
     if restored_parsed["plain_text"] != cleaned_text:
         raise ValueError(
-            "Не удалось восстановить исходный текст после обработки "
-            "граничных пробелов."
+            "Не удалось восстановить исходный текст. "
+            "Результат не будет сохранён."
         )
 
     return restored_annotated_text, restored_parsed["tags"]
-
 
 # ============================================================
 # LLM
