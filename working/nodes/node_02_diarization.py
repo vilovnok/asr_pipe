@@ -14,6 +14,9 @@ import numpy as np
 import soundfile as sf
 import torch
 
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ============================================================
 # CONFIGURATION
