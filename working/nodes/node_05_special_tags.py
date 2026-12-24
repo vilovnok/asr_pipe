@@ -762,3 +762,15 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# python nodes/node_05_special_tags.py \
+#     --input-dir ./results/node_04 \
+#     --output-dir ./results/node_05 \
+#     --file major_hall_session_2_part_2.json \
+#     --overwrite
+
+
+# python nodes/node_05_special_tags.py \
+#     --input-dir ./results/node_04 \
+#     --output-dir ./results/node_05
