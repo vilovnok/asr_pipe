@@ -443,7 +443,7 @@ def assign_speaker(word_start: float, word_end: float, segments: list) -> dict:
 def process_audio(
     transcription_json: Path,
     node01_output_dir: Path,
-    node02_output_dir: Path,
+    node02_output_dir: Path | None,
     output_dir: Path,
     model: GigaAMTimestampModel,
     overwrite: bool = False,
@@ -452,16 +452,37 @@ def process_audio(
     json_output = output_dir / f"{filename}.json"
     txt_output = output_dir / f"{filename}.txt"
 
+    diarization_enabled = node02_output_dir is not None
+
+    # Не используем готовый результат, созданный в другом режиме:
+    # с диаризацией или без неё.
     if not overwrite and json_output.exists() and txt_output.exists():
-        print(f"Skipped: {filename} (results already exist)")
-        return {"status": "skipped", "filename": filename}
+        try:
+            existing_result = load_json(json_output)
+            existing_mode = existing_result.get("metadata", {}).get(
+                "diarization_enabled"
+            )
+        except Exception:
+            existing_mode = None
+
+        if existing_mode is diarization_enabled:
+            print(f"Skipped: {filename} (results already exist)")
+            return {"status": "skipped", "filename": filename}
+        else:
+            print(
+                f"Existing result for {filename} uses a different or "
+                "unknown diarization mode. Reprocessing."
+            )
 
     transcription_data = load_json(transcription_json)
     source_audio = get_source_audio_path(transcription_data)
     chunks = get_chunk_metadata(transcription_data)
 
-    node02_json = node02_output_dir / f"{filename}.json"
-    diarization_segments = load_diarization_segments(node02_json)
+    if diarization_enabled:
+        node02_json = node02_output_dir / f"{filename}.json"
+        diarization_segments = load_diarization_segments(node02_json)
+    else:
+        diarization_segments = []
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -566,11 +587,19 @@ def process_audio(
                 if absolute_end <= absolute_start:
                     continue
 
-                speaker_info = assign_speaker(
-                    word_start=absolute_start,
-                    word_end=absolute_end,
-                    segments=diarization_segments,
-                )
+                if diarization_enabled:
+                    speaker_info = assign_speaker(
+                        word_start=absolute_start,
+                        word_end=absolute_end,
+                        segments=diarization_segments,
+                    )
+                else:
+                    speaker_info = {
+                        "speaker": None,
+                        "speaker_candidates": [],
+                        "speaker_segment_ids": [],
+                        "speaker_status": "diarization_disabled",
+                    }
 
                 word_record = {
                     "id": len(all_words),
@@ -618,7 +647,10 @@ def process_audio(
             "duration": round(full_duration, 4) if full_duration else None,
             "word_count": len(all_words),
             "chunks_count": len(chunk_results),
-            "node_02_available": bool(diarization_segments),
+            "diarization_enabled": diarization_enabled,
+            "node_02_available": (
+                bool(diarization_segments) if diarization_enabled else False
+            ),
             "node_02_segments_count": len(diarization_segments),
             "chunks_text_match_count": matched_chunks,
             "chunks_text_mismatch_count": sum(
@@ -646,11 +678,14 @@ def process_audio(
 
     with open(txt_output, "w", encoding="utf-8") as file:
         for word in all_words:
-            speaker = word["speaker"] or (
-                "ambiguous:" + ",".join(word["speaker_candidates"])
-                if word["speaker_candidates"]
-                else "unknown"
-            )
+            if word["speaker_status"] == "diarization_disabled":
+                speaker = "diarization_disabled"
+            else:
+                speaker = word["speaker"] or (
+                    "ambiguous:" + ",".join(word["speaker_candidates"])
+                    if word["speaker_candidates"]
+                    else "unknown"
+                )
             file.write(
                 f"{format_time(word['start'])} - "
                 f"{format_time(word['end'])} "
@@ -681,7 +716,7 @@ def process_audio(
 
 def run_word_timestamps(
     input_dir: str = "./results/node_01",
-    diarization_dir: str = "./results/node_02",
+    diarization_dir: str | None = "./results/node_02",
     output_dir: str = "./results/node_03",
     model_version: str = DEFAULT_MODEL,
     overwrite: bool = False,
@@ -698,7 +733,9 @@ def run_word_timestamps(
         results/node_03/*.txt
     """
     input_path = Path(input_dir)
-    diarization_path = Path(diarization_dir)
+    diarization_path = (
+        Path(diarization_dir) if diarization_dir is not None else None
+    )
     output_path = Path(output_dir)
 
     if not input_path.exists():
@@ -724,8 +761,12 @@ def run_word_timestamps(
 
     print_section("NODE 03: WORD-LEVEL TIMESTAMPS")
     print(f"Node 01 directory: {input_path}")
-    print(f"Node 02 directory: {diarization_path}")
+    if diarization_path is None:
+        print("Node 02 directory: DISABLED")
+    else:
+        print(f"Node 02 directory: {diarization_path}")
     print(f"Output directory:  {output_path}")
+    print(f"Diarization:       {'ENABLED' if diarization_path is not None else 'DISABLED'}")
     print(f"JSON files:        {len(json_files)}")
     print(f"GigaAM model:      {model_version}")
 
@@ -788,6 +829,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--input-dir", default="./results/node_01")
     parser.add_argument("--diarization-dir", default="./results/node_02")
+    parser.add_argument(
+        "--no-diarization",
+        action="store_true",
+        help="Disable speaker assignment; calculate word timestamps only",
+    )
     parser.add_argument("--output-dir", default="./results/node_03")
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--overwrite", action="store_true")
@@ -795,7 +841,9 @@ if __name__ == "__main__":
 
     summary = run_word_timestamps(
         input_dir=args.input_dir,
-        diarization_dir=args.diarization_dir,
+        diarization_dir=(
+            None if args.no_diarization else args.diarization_dir
+        ),
         output_dir=args.output_dir,
         model_version=args.model,
         overwrite=args.overwrite,

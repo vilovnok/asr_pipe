@@ -1,3 +1,4 @@
+
 # main.py
 
 import argparse
@@ -78,6 +79,12 @@ def main():
     )
 
     parser.add_argument(
+        "--no-diarization",
+        action="store_true",
+        help="Disable Node 02 (speaker diarization)",
+    )
+
+    parser.add_argument(
         "--num-speakers",
         type=int,
         default=None,
@@ -106,12 +113,20 @@ def main():
     print("#" * 65)
 
     # ========================================================
+    # RESULTS
+    # ========================================================
+
+    transcription_result = None
+    diarization_result = None
+    timestamps_result = None
+
+    # ========================================================
     # NODE 01: TRANSCRIPTION
     # ========================================================
 
     if not args.skip_transcription:
 
-        print("\n[1/7] NODE 01: AUDIO TRANSCRIPTION")
+        print("\n[1/3] NODE 01: AUDIO TRANSCRIPTION")
 
         try:
             transcription_result = run_transcription(
@@ -137,35 +152,50 @@ def main():
     # NODE 02: DIARIZATION
     # ========================================================
 
-    print("\n[2/7] NODE 02: SPEAKER DIARIZATION")
+    if not args.no_diarization:
 
-    try:
-        diarization_result = run_diarization(
-            input_dir=NODE_01_OUTPUT_DIR,
-            output_dir=NODE_02_OUTPUT_DIR,
-            hf_token=os.environ.get("HF_TOKEN"),
-            device=args.device,
-            num_speakers=args.num_speakers,
-            min_speakers=args.min_speakers,
-            max_speakers=args.max_speakers,
-            overwrite=args.overwrite,
-        )
+        print("\n[2/3] NODE 02: SPEAKER DIARIZATION")
 
-    except Exception as error:
-        print("\nNODE 02 FAILED")
-        print(f"Error: {error}")
-        return 1
+        try:
+            diarization_result = run_diarization(
+                input_dir=NODE_01_OUTPUT_DIR,
+                output_dir=NODE_02_OUTPUT_DIR,
+                hf_token=os.environ.get("HF_TOKEN"),
+                device=args.device,
+                num_speakers=args.num_speakers,
+                min_speakers=args.min_speakers,
+                max_speakers=args.max_speakers,
+                overwrite=args.overwrite,
+            )
+
+        except Exception as error:
+            print("\nNODE 02 FAILED")
+            print(f"Error: {error}")
+            return 1
+
+    else:
+        print("\n[2/3] NODE 02: SKIPPED")
+        print("[INFO] Speaker diarization is disabled.")
 
     # ========================================================
     # NODE 03: WORD-LEVEL TIMESTAMPS
     # ========================================================
 
-    print("\n[3/7] NODE 03: WORD-LEVEL TIMESTAMPS")
+    print("\n[3/3] NODE 03: WORD-LEVEL TIMESTAMPS")
+
+    # If diarization is disabled, pass None.
+    # Node 03 must then skip speaker assignment.
+
+    diarization_input_dir = (
+        None
+        if args.no_diarization
+        else NODE_02_OUTPUT_DIR
+    )
 
     try:
         timestamps_result = run_word_timestamps(
             input_dir=NODE_01_OUTPUT_DIR,
-            diarization_dir=NODE_02_OUTPUT_DIR,
+            diarization_dir=diarization_input_dir,
             output_dir=NODE_03_OUTPUT_DIR,
             model_version=args.model,
             overwrite=args.overwrite,
@@ -202,13 +232,43 @@ def main():
     print("#" * 65)
 
     print(f"Transcription output: {NODE_01_OUTPUT_DIR}")
-    print(f"Diarization output:   {NODE_02_OUTPUT_DIR}")
+
+    if args.no_diarization:
+        print("Diarization output:   DISABLED")
+    else:
+        print(f"Diarization output:   {NODE_02_OUTPUT_DIR}")
+
     print(f"Timestamps output:    {NODE_03_OUTPUT_DIR}")
 
+    # --------------------------------------------------------
+    # NODE 01
+    # --------------------------------------------------------
+
+    print("\nNODE 01:")
+
+    if transcription_result is not None:
+        print(f"  Success: {transcription_result['success']}")
+        print(f"  Errors:  {transcription_result['errors']}")
+        print(f"  Skipped: {transcription_result['skipped']}")
+    else:
+        print("  Status:  SKIPPED")
+
+    # --------------------------------------------------------
+    # NODE 02
+    # --------------------------------------------------------
+
     print("\nNODE 02:")
-    print(f"  Success: {diarization_result['success']}")
-    print(f"  Errors:  {diarization_result['errors']}")
-    print(f"  Skipped: {diarization_result['skipped']}")
+
+    if diarization_result is not None:
+        print(f"  Success: {diarization_result['success']}")
+        print(f"  Errors:  {diarization_result['errors']}")
+        print(f"  Skipped: {diarization_result['skipped']}")
+    else:
+        print("  Status:  DISABLED")
+
+    # --------------------------------------------------------
+    # NODE 03
+    # --------------------------------------------------------
 
     print("\nNODE 03:")
     print(f"  Success: {timestamps_result['success']}")
@@ -217,14 +277,22 @@ def main():
 
     print("\nPipeline finished.")
 
-    return (
-        0
-        if (
-            diarization_result["errors"] == 0
-            and timestamps_result["errors"] == 0
-        )
-        else 1
-    )
+    # ========================================================
+    # EXIT STATUS
+    # ========================================================
+
+    errors = 0
+
+    if transcription_result is not None:
+        errors += transcription_result["errors"]
+
+    if diarization_result is not None:
+        errors += diarization_result["errors"]
+
+    if timestamps_result is not None:
+        errors += timestamps_result["errors"]
+
+    return 0 if errors == 0 else 1
 
 
 if __name__ == "__main__":
