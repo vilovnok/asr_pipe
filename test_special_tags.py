@@ -38,8 +38,8 @@ TEST_TEXTS = [
 
 model = GigaChatSpecialTagsModel(
     client=GigaChatClient(
-        provider="sigma",
-        temperature=0.1,
+        provider="direct",
+        temperature=0.05,
     ),
     system_prompt=system_prompt,
 )
