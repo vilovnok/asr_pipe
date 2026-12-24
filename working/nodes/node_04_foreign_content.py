@@ -11,7 +11,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
-from llm import GigaChatClient
+from asr_pipe.llm import GigaChatClient
 from prompt.extract_foreign_content_prompt import system_prompt
 
 JOIN_TOKEN = "[JOIN]"
