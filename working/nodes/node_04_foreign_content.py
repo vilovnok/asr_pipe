@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import time
+import json
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -102,25 +103,52 @@ def normalize_whitespace(text: str) -> str:
 # ---------------------------------------------------------------------
 
 def clean_model_response(response: str) -> str:
-    """Remove an optional Markdown code fence around the response."""
-    if not isinstance(response, str) or not response.strip():
-        raise ValueError("LLM вернула пустой ответ")
+    """
+    Извлекает размеченную транскрипцию из JSON-ответа LLM.
 
-    cleaned = response.strip()
+    Ожидаемый формат:
+    {
+        "text": "Исходная транскрипция с тегами <lang_time>..."
+    }
+    """
 
-    fenced_match = re.fullmatch(
-        r"```(?:text|plaintext)?\s*(.*?)\s*```",
-        cleaned,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
+    response = response.strip()
 
-    if fenced_match:
-        cleaned = fenced_match.group(1).strip()
+    # Удаляем Markdown fences, если модель их добавила.
+    if response.startswith("```"):
+        lines = response.splitlines()
 
-    if not cleaned:
-        raise ValueError("После очистки ответ LLM оказался пустым")
+        if lines[-1].strip() == "```":
+            lines = lines[1:-1]
+        else:
+            lines = lines[1:]
 
-    return cleaned
+        response = "\n".join(lines).strip()
+
+    try:
+        data = json.loads(response)
+    except json.JSONDecodeError as e:
+        raise ValueError(
+            f"LLM вернула некорректный JSON: {e}"
+        )
+
+    if not isinstance(data, dict):
+        raise ValueError("Ответ LLM должен быть JSON-объектом.")
+
+    if set(data.keys()) != {"text"}:
+        raise ValueError(
+            "JSON должен содержать строго одно поле 'text'."
+        )
+
+    annotated_text = data["text"]
+
+    if not isinstance(annotated_text, str):
+        raise ValueError("Поле 'text' должно содержать строку.")
+
+    if not annotated_text.strip():
+        raise ValueError("Поле 'text' пустое.")
+
+    return annotated_text
 
 
 def extract_foreign_segments(annotated_text: str) -> list[str]:
