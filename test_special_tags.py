@@ -6,18 +6,6 @@ from llm import GigaChatClient
 from special_tags_model import GigaChatSpecialTagsModel
 from prompt.special_tags_markup import system_prompt
 
-# --------------------------------------------------
-# Системный промпт
-# --------------------------------------------------
-
-# SYSTEM_PROMPT_PATH = Path(
-#     "prompts/special_tags_system_prompt.txt"
-# )
-
-# system_prompt = SYSTEM_PROMPT_PATH.read_text(
-#     encoding="utf-8"
-# )
-
 
 # --------------------------------------------------
 # Тестовые тексты
