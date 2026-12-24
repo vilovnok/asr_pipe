@@ -308,7 +308,7 @@ if __name__ == "__main__":
 
 # python main.py \
 #     --input-dir ./data/pool1 \
-#     --device cuda \
 #     --model v4_rnnt \
 #     --chunk-duration 20 \
+#     --no-diarization \
 #     --overwrite
