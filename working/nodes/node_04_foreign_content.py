@@ -17,7 +17,11 @@ from pathlib import Path
 
 # /workspaces/asr_pipe
 PROJECT_ROOT = Path(__file__).resolve().parents[2].parent
+print('a'*10)
+print('\n\n')
 print(PROJECT_ROOT)
+print('\n\n')
+print('a'*10)
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
