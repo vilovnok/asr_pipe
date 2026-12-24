@@ -17,11 +17,6 @@ from pathlib import Path
 
 # /workspaces/asr_pipe
 PROJECT_ROOT = Path(__file__).resolve().parents[1].parent
-print('a'*10)
-print('\n\n')
-print(PROJECT_ROOT)
-print('\n\n')
-print('a'*10)
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -32,7 +27,7 @@ from prompt.extract_foreign_content_prompt import system_prompt
 JOIN_TOKEN = "[JOIN]"
 DEFAULT_INPUT_DIR = "./results/node_03"
 DEFAULT_OUTPUT_DIR = "./results/node_04"
-DEFAULT_PROVIDER = "sigma"
+DEFAULT_PROVIDER = "direct"
 DEFAULT_MODEL = "GigaChat-4-708B-A41B"
 DEFAULT_TEMPERATURE = 0.1
 FUZZY_MATCH_THRESHOLD = 0.90
