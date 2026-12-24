@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 # /workspaces/asr_pipe
-PROJECT_ROOT = Path(__file__).resolve().parents[2].parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1].parent
 print('a'*10)
 print('\n\n')
 print(PROJECT_ROOT)
