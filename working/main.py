@@ -10,6 +10,7 @@ load_dotenv()
 
 from nodes.node_01_transcription import run_transcription
 from nodes.node_02_diarization import run_diarization
+from nodes.node_03_word_timestamps import run_word_timestamps
 
 
 # ============================================================
@@ -20,6 +21,7 @@ DEFAULT_INPUT_DIR = "./data/pool1"
 
 NODE_01_OUTPUT_DIR = "./results/node_01"
 NODE_02_OUTPUT_DIR = "./results/node_02"
+NODE_03_OUTPUT_DIR = "./results/node_03"
 
 DEFAULT_ASR_MODEL = "v4_rnnt"
 DEFAULT_CHUNK_DURATION = 20
@@ -72,7 +74,7 @@ def main():
     parser.add_argument(
         "--skip-transcription",
         action="store_true",
-        help="Skip Node 01 and run only diarization",
+        help="Skip Node 01 and run subsequent nodes",
     )
 
     parser.add_argument(
@@ -112,7 +114,6 @@ def main():
         print("\n[1/7] NODE 01: AUDIO TRANSCRIPTION")
 
         try:
-
             transcription_result = run_transcription(
                 input_dir=args.input_dir,
                 output_dir=NODE_01_OUTPUT_DIR,
@@ -122,20 +123,14 @@ def main():
             )
 
         except Exception as error:
-
             print("\nNODE 01 FAILED")
             print(f"Error: {error}")
-
             return 1
 
         if transcription_result["errors"] > 0:
-
-            print(
-                "\nWARNING: Some files failed during transcription."
-            )
+            print("\nWARNING: Some files failed during transcription.")
 
     else:
-
         print("\nNODE 01: SKIPPED")
 
     # ========================================================
@@ -145,7 +140,6 @@ def main():
     print("\n[2/7] NODE 02: SPEAKER DIARIZATION")
 
     try:
-
         diarization_result = run_diarization(
             input_dir=NODE_01_OUTPUT_DIR,
             output_dir=NODE_02_OUTPUT_DIR,
@@ -158,18 +152,33 @@ def main():
         )
 
     except Exception as error:
-
         print("\nNODE 02 FAILED")
         print(f"Error: {error}")
+        return 1
 
+    # ========================================================
+    # NODE 03: WORD-LEVEL TIMESTAMPS
+    # ========================================================
+
+    print("\n[3/7] NODE 03: WORD-LEVEL TIMESTAMPS")
+
+    try:
+        timestamps_result = run_word_timestamps(
+            input_dir=NODE_01_OUTPUT_DIR,
+            diarization_dir=NODE_02_OUTPUT_DIR,
+            output_dir=NODE_03_OUTPUT_DIR,
+            model_version=args.model,
+            overwrite=args.overwrite,
+        )
+
+    except Exception as error:
+        print("\nNODE 03 FAILED")
+        print(f"Error: {error}")
         return 1
 
     # ========================================================
     # FUTURE NODES
     # ========================================================
-
-    # NODE 03: TIMESTAMPS
-    # from nodes.node_03_timestamps import run_timestamps
 
     # NODE 04: FOREIGN LANGUAGE DETECTION
     # from nodes.node_04_foreign_detection import run_foreign_detection
@@ -192,31 +201,28 @@ def main():
     print("PIPELINE SUMMARY")
     print("#" * 65)
 
-    print(
-        f"Transcription output: {NODE_01_OUTPUT_DIR}"
-    )
+    print(f"Transcription output: {NODE_01_OUTPUT_DIR}")
+    print(f"Diarization output:   {NODE_02_OUTPUT_DIR}")
+    print(f"Timestamps output:    {NODE_03_OUTPUT_DIR}")
 
-    print(
-        f"Diarization output:   {NODE_02_OUTPUT_DIR}"
-    )
+    print("\nNODE 02:")
+    print(f"  Success: {diarization_result['success']}")
+    print(f"  Errors:  {diarization_result['errors']}")
+    print(f"  Skipped: {diarization_result['skipped']}")
 
-    print(
-        f"Diarization success:  {diarization_result['success']}"
-    )
-
-    print(
-        f"Diarization errors:   {diarization_result['errors']}"
-    )
-
-    print(
-        f"Diarization skipped:  {diarization_result['skipped']}"
-    )
+    print("\nNODE 03:")
+    print(f"  Success: {timestamps_result['success']}")
+    print(f"  Errors:  {timestamps_result['errors']}")
+    print(f"  Skipped: {timestamps_result['skipped']}")
 
     print("\nPipeline finished.")
 
     return (
         0
-        if diarization_result["errors"] == 0
+        if (
+            diarization_result["errors"] == 0
+            and timestamps_result["errors"] == 0
+        )
         else 1
     )
 
@@ -230,3 +236,11 @@ if __name__ == "__main__":
 #     --device cuda \
 #     --model v4_rnnt \
 #     --chunk-duration 20
+
+
+# python main.py \
+#     --input-dir ./data/pool1 \
+#     --device cuda \
+#     --model v4_rnnt \
+#     --chunk-duration 20 \
+#     --overwrite
