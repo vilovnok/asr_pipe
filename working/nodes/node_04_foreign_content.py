@@ -22,8 +22,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from llm import GigaChatClient
-
-from llm import GigaChatClient
 from prompt.extract_foreign_content_prompt import system_prompt
 
 JOIN_TOKEN = "[JOIN]"
