@@ -12,6 +12,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from collections import defaultdict, deque
+import math
+
 from lingua import LanguageDetectorBuilder
 
 # ============================================================
@@ -607,6 +610,234 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     }
 
 
+def normalize_segment_text(text: str) -> str:
+    """
+    Normalize foreign segment text for matching Node 04 segments
+    with segments extracted from annotated_text.
+    """
+
+    if not isinstance(text, str):
+        return ""
+
+    text = text.lower()
+    text = re.sub(r"\s+", " ", text)
+
+    return text.strip()
+
+
+def validate_audio_interval(
+    audio: Any,
+    context: str,
+) -> dict[str, float]:
+    """
+    Validate and return an audio interval.
+
+    Audio positions are measured in seconds.
+    """
+
+    if not isinstance(audio, dict):
+        raise ValueError(
+            f"{context}: отсутствует объект audio."
+        )
+
+    start = audio.get("start")
+    finish = audio.get("finish")
+
+    for field_name, value in (
+        ("start", start),
+        ("finish", finish),
+    ):
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
+            raise ValueError(
+                f"{context}: некорректное значение "
+                f"audio.{field_name}: {value!r}"
+            )
+
+    if start < 0:
+        raise ValueError(
+            f"{context}: audio.start не может быть отрицательным."
+        )
+
+    if finish <= start:
+        raise ValueError(
+            f"{context}: audio.finish должен быть больше audio.start."
+        )
+
+    return {
+        "start": start,
+        "finish": finish,
+    }
+
+
+def attach_node_04_audio_positions(
+    extracted_segments: list[dict[str, Any]],
+    node_04_segments: Any,
+) -> list[dict[str, Any]]:
+    """
+    Attach audio positions from Node 04 foreign_segments
+    to segments extracted from extraction.annotated_text.
+
+    Matching is performed by normalized text.
+    Duplicate segments are matched one-to-one in source order.
+    """
+
+    if not extracted_segments:
+        return []
+
+    if not isinstance(node_04_segments, list):
+        raise ValueError(
+            "В Node 04 отсутствует корректный массив foreign_segments."
+        )
+
+    # Build queues to support duplicate segment texts.
+    source_queues = defaultdict(deque)
+
+    for index, source_segment in enumerate(node_04_segments):
+        if not isinstance(source_segment, dict):
+            raise ValueError(
+                f"Node 04 foreign_segments[{index}] "
+                "должен быть объектом."
+            )
+
+        source_text = source_segment.get("text")
+
+        if not isinstance(source_text, str):
+            raise ValueError(
+                f"Node 04 foreign_segments[{index}].text "
+                "должен быть строкой."
+            )
+
+        normalized_text = normalize_segment_text(source_text)
+
+        if not normalized_text:
+            raise ValueError(
+                f"Node 04 foreign_segments[{index}].text пустой."
+            )
+
+        source_queues[normalized_text].append({
+            "source_index": index,
+            "source_id": source_segment.get("id"),
+            "text": source_text,
+            "audio": source_segment.get("audio"),
+        })
+
+    result = []
+
+    for segment in extracted_segments:
+        segment_text = segment.get("text", "")
+        normalized_text = normalize_segment_text(segment_text)
+
+        queue = source_queues.get(normalized_text)
+
+        if not queue:
+            raise ValueError(
+                "Не удалось сопоставить иностранный сегмент "
+                "из annotated_text с Node 04 foreign_segments.\n"
+                f"Segment ID: {segment.get('id')}\n"
+                f"Text: {segment_text[:200]!r}"
+            )
+
+        source_segment = queue.popleft()
+
+        audio = validate_audio_interval(
+            audio=source_segment["audio"],
+            context=(
+                "Node 04 foreign_segments"
+                f"[{source_segment['source_index']}]"
+            ),
+        )
+
+        segment["audio"] = audio
+        segment["node_04_id"] = source_segment["source_id"]
+
+        result.append(segment)
+
+    # Detect Node 04 segments that were not found in annotated_text.
+    unmatched_source_segments = [
+        item
+        for queue in source_queues.values()
+        for item in queue
+    ]
+
+    if unmatched_source_segments:
+        raise ValueError(
+            "Не все сегменты Node 04 foreign_segments "
+            "были сопоставлены с extraction.annotated_text. "
+            f"Количество несопоставленных: "
+            f"{len(unmatched_source_segments)}."
+        )
+
+    return result
+
+
+def add_audio_positions_to_language_tags(
+    tag_arrays: dict[str, Any],
+    foreign_segments: list[dict[str, Any]],
+) -> None:
+    """
+    Add Node 04 audio positions to Node 05 language-tag arrays.
+
+    Text character positions remain unchanged.
+    Audio positions are copied from the original Node 04 segments.
+    """
+
+    # Build queues by normalized text.
+    # This preserves one-to-one matching for duplicate texts.
+    audio_queues = defaultdict(deque)
+
+    for segment in foreign_segments:
+        normalized_text = normalize_segment_text(
+            segment.get("text", "")
+        )
+
+        audio_queues[normalized_text].append({
+            "audio": segment["audio"],
+            "node_04_id": segment.get("node_04_id"),
+        })
+
+    for tag, values in tag_arrays.items():
+        if not tag.startswith("lang_time_"):
+            continue
+
+        for item in values:
+            normalized_text = normalize_segment_text(
+                item.get("text", "")
+            )
+
+            queue = audio_queues.get(normalized_text)
+
+            if not queue:
+                raise ValueError(
+                    "Не удалось перенести audio-позиции "
+                    "в языковой тег Node 05.\n"
+                    f"Tag: {tag}\n"
+                    f"Text: {item.get('text', '')[:200]!r}"
+                )
+
+            source = queue.popleft()
+
+            item["audio"] = source["audio"]
+
+            # Keep the original Node 04 segment ID for traceability.
+            item["node_04_id"] = source["node_04_id"]
+
+    remaining = sum(
+        len(queue)
+        for queue in audio_queues.values()
+    )
+
+    if remaining:
+        raise ValueError(
+            "Не все аудиопозиции Node 04 были перенесены "
+            f"в языковые теги Node 05. Осталось: {remaining}."
+        )
+
+
+
 def validate_model_text(
     cleaned_text: str,
     annotated_text: str,
@@ -1022,6 +1253,12 @@ def process_file(
         source_annotated_text
     )
 
+    # Attach original audio positions from Node 04.
+    foreign_segments = attach_node_04_audio_positions(
+        extracted_segments=foreign_segments,
+        node_04_segments=data.get("foreign_segments"),
+    )
+
     foreign_segments_removed = len(foreign_segments)
 
     print(
@@ -1074,6 +1311,11 @@ def process_file(
 
     tag_arrays = final_parsed["tags"]
     final_plain_text = final_parsed["plain_text"]
+
+    add_audio_positions_to_language_tags(
+        tag_arrays=tag_arrays,
+        foreign_segments=foreign_segments,
+    )
 
     # --------------------------------------------------------
     # 7. Validate the complete transcript.
