@@ -47,17 +47,28 @@ LANG_TIME_OPEN = "<lang_time>"
 LANG_TIME_CLOSE = "</lang_time>"
 
 # Exact special-tag syntax.
+# Exact special-tag syntax.
 SPECIAL_TAG_PATTERN = re.compile(
     r"<(/?)(fio|name|repeat|filler|miss)>"
 )
 
-# Detect malformed variants such as <fio >, <FIO>, </name etc.
+# Exact lang_time syntax.
+LANG_TIME_PATTERN = re.compile(
+    r"<(/?)(lang_time)>"
+)
+
+# All supported markup tokens.
+ALL_MARKUP_PATTERN = re.compile(
+    r"<(/?)(fio|name|repeat|filler|miss|lang_time)>"
+)
+
+# Detect malformed special tags.
 SPECIAL_TAG_LIKE_PATTERN = re.compile(
     r"</?\s*(fio|name|repeat|filler|miss)\b[^>]*>",
     re.IGNORECASE,
 )
 
-# Detect lang_time markers, including malformed variants.
+# Detect malformed lang_time markers.
 LANG_TIME_LIKE_PATTERN = re.compile(
     r"</?\s*lang_time\b[^>]*>",
     re.IGNORECASE,
@@ -148,12 +159,52 @@ def extract_model_json(response: str) -> dict[str, Any]:
 # FOREIGN CONTENT REMOVAL
 # ============================================================
 
-def remove_foreign_content(annotated_text: str) -> tuple[str, int]:
+def get_boundary_anchors(
+    text: str,
+    position: int,
+    context_size: int = 80,
+) -> dict[str, Any]:
+    """
+    Get the nearest words and context around an insertion position.
+    """
+
+    left_text = text[:position]
+    right_text = text[position:]
+
+    left_words = list(re.finditer(r"\S+", left_text))
+    right_words = list(re.finditer(r"\S+", right_text))
+
+    left_anchor = (
+        left_words[-1].group(0)
+        if left_words
+        else None
+    )
+
+    right_anchor = (
+        right_words[0].group(0)
+        if right_words
+        else None
+    )
+
+    return {
+        "left_anchor": left_anchor,
+        "right_anchor": right_anchor,
+        "left_context": left_text[-context_size:],
+        "right_context": right_text[:context_size],
+    }
+
+
+def remove_foreign_content(
+    annotated_text: str,
+) -> tuple[str, list[dict[str, Any]]]:
     """
     Remove all <lang_time>...</lang_time> segments.
 
-    The function removes both the foreign text and its markers.
-    It does not normalize or otherwise modify whitespace.
+    Before removal, save:
+    - foreign text;
+    - exact insertion position in cleaned text;
+    - nearest left and right words;
+    - surrounding context.
     """
 
     if not isinstance(annotated_text, str):
@@ -164,20 +215,22 @@ def remove_foreign_content(annotated_text: str) -> tuple[str, int]:
     matches = list(LANG_TIME_LIKE_PATTERN.finditer(annotated_text))
 
     if not matches:
-        return annotated_text, 0
+        return annotated_text, []
 
     result_parts = []
+    foreign_segments = []
+
     cursor = 0
     inside_foreign_segment = False
-    removed_count = 0
+    foreign_start = None
+    foreign_id = 0
 
     for match in matches:
         marker = match.group(0)
 
-        # Reject malformed marker variants.
         if marker not in {LANG_TIME_OPEN, LANG_TIME_CLOSE}:
             raise ValueError(
-                f"Обнаружен некорректный тег иностранного сегмента: {marker}"
+                f"Некорректный тег иностранного сегмента: {marker}"
             )
 
         is_closing = marker == LANG_TIME_CLOSE
@@ -188,18 +241,40 @@ def remove_foreign_content(annotated_text: str) -> tuple[str, int]:
                     "Обнаружен вложенный тег <lang_time>."
                 )
 
-            result_parts.append(annotated_text[cursor:match.start()])
+            # Text before the foreign segment.
+            prefix = annotated_text[cursor:match.start()]
+            result_parts.append(prefix)
+
+            # Exact insertion position in the cleaned text.
+            foreign_start = sum(
+                len(part) for part in result_parts
+            )
+
             inside_foreign_segment = True
             cursor = match.end()
 
         else:
             if not inside_foreign_segment:
                 raise ValueError(
-                    "Обнаружен закрывающий </lang_time> без открывающего тега."
+                    "Закрывающий </lang_time> без открывающего тега."
                 )
 
+            foreign_text = annotated_text[cursor:match.start()]
+
+            if not foreign_text:
+                raise ValueError(
+                    "Обнаружен пустой иностранный сегмент."
+                )
+
+            foreign_segments.append({
+                "id": foreign_id,
+                "text": foreign_text,
+                "insertion_position": foreign_start,
+            })
+
+            foreign_id += 1
             inside_foreign_segment = False
-            removed_count += 1
+            foreign_start = None
             cursor = match.end()
 
     if inside_foreign_segment:
@@ -207,12 +282,21 @@ def remove_foreign_content(annotated_text: str) -> tuple[str, int]:
             "Обнаружен незакрытый тег <lang_time>."
         )
 
+    # Remaining text after the last foreign segment.
     result_parts.append(annotated_text[cursor:])
 
     cleaned_text = "".join(result_parts)
 
-    return cleaned_text, removed_count
+    # Add nearest words and surrounding context.
+    for segment in foreign_segments:
+        anchors = get_boundary_anchors(
+            text=cleaned_text,
+            position=segment["insertion_position"],
+        )
 
+        segment.update(anchors)
+
+    return cleaned_text, foreign_segments
 
 # ============================================================
 # SPECIAL TAG PARSING AND POSITION EXTRACTION
@@ -220,16 +304,10 @@ def remove_foreign_content(annotated_text: str) -> tuple[str, int]:
 
 def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     """
-    Parse the LLM-annotated transcript.
+    Parse special tags and lang_time markers.
 
-    While parsing, reconstruct the original plain text and calculate
-    positions directly. No str.find() is used.
-
-    Position convention:
-        start  - inclusive
-        finish - exclusive
-
-    Positions are Python string indices (Unicode code points).
+    All positions are calculated against the complete plain text,
+    including foreign-language content, but excluding XML markers.
     """
 
     if not isinstance(annotated_text, str):
@@ -238,87 +316,124 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     result = {tag: [] for tag in TAGS}
     plain_parts = []
 
-    # Current position in the reconstructed plain text.
     plain_position = 0
 
-    # Only one special tag may be open at a time.
     active_tag = None
     active_start = None
     active_parts = []
 
+    inside_foreign_segment = False
+
     cursor = 0
 
-    for match in SPECIAL_TAG_PATTERN.finditer(annotated_text):
-        raw_tag = match.group(0)
+    for match in ALL_MARKUP_PATTERN.finditer(annotated_text):
         is_closing = bool(match.group(1))
         tag = match.group(2)
 
-        # Add text before the current tag.
         text_part = annotated_text[cursor:match.start()]
 
-        if active_tag is None:
-            plain_parts.append(text_part)
-            plain_position += len(text_part)
-        else:
+        if active_tag is not None:
+            if inside_foreign_segment:
+                raise ValueError(
+                    "Специальные теги внутри <lang_time> недопустимы."
+                )
+
             active_parts.append(text_part)
 
-        if not is_closing:
-            if active_tag is not None:
-                raise ValueError(
-                    f"Вложенные специальные теги недопустимы: "
-                    f"<{active_tag}> внутри <{tag}>."
-                )
+        else:
+            plain_parts.append(text_part)
+            plain_position += len(text_part)
 
-            active_tag = tag
-            active_start = plain_position
-            active_parts = []
+        if tag == "lang_time":
+            if not is_closing:
+                if inside_foreign_segment:
+                    raise ValueError(
+                        "Обнаружен вложенный <lang_time>."
+                    )
+
+                if active_tag is not None:
+                    raise ValueError(
+                        "<lang_time> не может находиться внутри "
+                        "специального тега."
+                    )
+
+                inside_foreign_segment = True
+
+            else:
+                if not inside_foreign_segment:
+                    raise ValueError(
+                        "</lang_time> без открывающего тега."
+                    )
+
+                inside_foreign_segment = False
 
         else:
-            if active_tag is None:
+            if inside_foreign_segment:
                 raise ValueError(
-                    f"Закрывающий тег </{tag}> без открывающего."
+                    "Специальный тег обнаружен внутри иностранного сегмента."
                 )
 
-            if active_tag != tag:
-                raise ValueError(
-                    f"Несовпадающие теги: открыт <{active_tag}>, "
-                    f"закрыт </{tag}>."
-                )
+            if not is_closing:
+                if active_tag is not None:
+                    raise ValueError(
+                        f"Вложенные специальные теги недопустимы: "
+                        f"<{tag}> внутри <{active_tag}>."
+                    )
 
-            fragment_text = "".join(active_parts)
+                active_tag = tag
+                active_start = plain_position
+                active_parts = []
 
-            if not fragment_text:
-                raise ValueError(
-                    f"Пустой специальный тег <{tag}></{tag}>."
-                )
+            else:
+                if active_tag is None:
+                    raise ValueError(
+                        f"Закрывающий тег </{tag}> без открывающего."
+                    )
 
-            fragment_finish = active_start + len(fragment_text)
+                if active_tag != tag:
+                    raise ValueError(
+                        f"Несовпадающие теги: открыт <{active_tag}>, "
+                        f"закрыт </{tag}>."
+                    )
 
-            result[tag].append({
-                "text": fragment_text,
-                "position": {
-                    "start": active_start,
-                    "finish": fragment_finish,
-                },
-            })
+                fragment_text = "".join(active_parts)
 
-            plain_parts.append(fragment_text)
-            plain_position = fragment_finish
+                if not fragment_text:
+                    raise ValueError(
+                        f"Пустой специальный тег <{tag}></{tag}>."
+                    )
 
-            active_tag = None
-            active_start = None
-            active_parts = []
+                fragment_finish = active_start + len(fragment_text)
+
+                result[tag].append({
+                    "text": fragment_text,
+                    "position": {
+                        "start": active_start,
+                        "finish": fragment_finish,
+                    },
+                })
+
+                plain_parts.append(fragment_text)
+                plain_position = fragment_finish
+
+                active_tag = None
+                active_start = None
+                active_parts = []
 
         cursor = match.end()
 
-    # Check for malformed special tags that the exact parser did not match.
+    # Check malformed special tags.
     for malformed in SPECIAL_TAG_LIKE_PATTERN.finditer(annotated_text):
-        exact_match = SPECIAL_TAG_PATTERN.fullmatch(malformed.group(0))
-
-        if exact_match is None:
+        if SPECIAL_TAG_PATTERN.fullmatch(malformed.group(0)) is None:
             raise ValueError(
-                f"Некорректный формат специального тега: "
-                f"{malformed.group(0)}"
+                f"Некорректный специальный тег: {malformed.group(0)}"
+            )
+
+    # Check malformed lang_time markers.
+    for malformed in LANG_TIME_LIKE_PATTERN.finditer(annotated_text):
+        if LANG_TIME_PATTERN.fullmatch(malformed.group(0)) is None:
+            raise ValueError(
+                f"Некорректный lang_time тег: {malformed.group(0)}"
             )
 
     if active_tag is not None:
@@ -326,7 +441,11 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
             f"Не закрыт специальный тег <{active_tag}>."
         )
 
-    # Append the remaining text.
+    if inside_foreign_segment:
+        raise ValueError(
+            "Не закрыт тег <lang_time>."
+        )
+
     remaining = annotated_text[cursor:]
     plain_parts.append(remaining)
 
@@ -338,116 +457,39 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     }
 
 
-def restore_boundary_whitespace(
-    annotated_text: str,
-    original_prefix: str,
-    original_suffix: str,
-) -> str:
-    """
-    Восстанавливает исходные начальные и конечные пробелы
-    в annotated-тексте, не затрагивая специальные теги.
-
-    Внутренние пробелы и символы не изменяются.
-    """
-
-    tag_pattern = re.compile(
-        r"</?(?:fio|name|repeat|filler|miss)>"
-    )
-
-    tokens = re.split(
-        f"({tag_pattern.pattern})",
-        annotated_text,
-    )
-
-    # Восстанавливаем начальные пробелы.
-    for i, token in enumerate(tokens):
-        if not token or tag_pattern.fullmatch(token):
-            continue
-
-        stripped = token.lstrip()
-
-        if stripped:
-            tokens[i] = original_prefix + stripped
-            break
-
-        tokens[i] = ""
-
-    # Восстанавливаем конечные пробелы.
-    for i in range(len(tokens) - 1, -1, -1):
-        token = tokens[i]
-
-        if not token or tag_pattern.fullmatch(token):
-            continue
-
-        stripped = token.rstrip()
-
-        if stripped:
-            tokens[i] = stripped + original_suffix
-            break
-
-        tokens[i] = ""
-
-    return "".join(tokens)
-
-
 def validate_model_text(
     cleaned_text: str,
     annotated_text: str,
 ) -> tuple[str, dict[str, Any]]:
     """
-    Проверяет сохранность исходного текста.
+    Validate model output.
 
-    Правила:
-    - Внутренние отличия запрещены.
-    - Начальные и конечные пробелы могут отсутствовать
-      в ответе модели.
-    - Исходные граничные пробелы восстанавливаются.
-    - Позиции тегов рассчитываются относительно cleaned_text.
+    Only missing leading/trailing whitespace is allowed.
+    All internal characters must match exactly.
     """
 
-    # Сначала проверяем корректность структуры тегов.
     parsed = parse_special_tags(annotated_text)
     reconstructed_text = parsed["plain_text"]
 
-    # Исходные граничные пробелы.
-    original_prefix = cleaned_text[
-        :len(cleaned_text) - len(cleaned_text.lstrip())
-    ]
-    original_suffix = cleaned_text[
-        len(cleaned_text.rstrip()):
-    ]
+    # Original boundary whitespace.
+    original_prefix = re.match(r"^\s*", cleaned_text).group(0)
+    original_suffix = re.search(r"\s*$", cleaned_text).group(0)
 
-    # Граничные пробелы ответа модели.
-    model_prefix = reconstructed_text[
-        :len(reconstructed_text) - len(reconstructed_text.lstrip())
-    ]
-    model_suffix = reconstructed_text[
-        len(reconstructed_text.rstrip()):
-    ]
+    # Model boundary whitespace.
+    model_prefix = re.match(r"^\s*", reconstructed_text).group(0)
+    model_suffix = re.search(r"\s*$", reconstructed_text).group(0)
 
-    # Убираем только внешние пробелы для сравнения.
+    original_core_end = len(cleaned_text) - len(original_suffix)
+    model_core_end = len(reconstructed_text) - len(model_suffix)
+
     original_core = cleaned_text[
-        len(original_prefix):
-        len(cleaned_text) - len(original_suffix)
+        len(original_prefix):original_core_end
     ]
 
     model_core = reconstructed_text[
-        len(model_prefix):
-        len(reconstructed_text) - len(model_suffix)
+        len(model_prefix):model_core_end
     ]
 
-    # Не допускаем неоднозначной обработки строк,
-    # состоящих исключительно из пробельных символов.
-    if not original_core or not model_core:
-        if reconstructed_text != cleaned_text:
-            raise ValueError(
-                "LLM изменила исходный текст, "
-                "состоящий только из пробельных символов."
-            )
-
-        return annotated_text, parsed["tags"]
-
-    # Строгое сравнение содержимого.
     if original_core != model_core:
         limit = min(len(original_core), len(model_core))
 
@@ -471,24 +513,186 @@ def validate_model_text(
             f"Длина ответа: {len(model_core)}"
         )
 
-    # Восстанавливаем исходные граничные пробелы.
-    restored_annotated_text = restore_boundary_whitespace(
-        annotated_text=annotated_text,
-        original_prefix=original_prefix,
-        original_suffix=original_suffix,
-    )
+    # The model must either preserve boundary whitespace exactly
+    # or omit it completely. Partial modifications are rejected.
+    if model_prefix not in ("", original_prefix):
+        raise ValueError(
+            "LLM изменила начальные пробельные символы."
+        )
 
-    # Повторно разбираем восстановленный текст.
+    if model_suffix not in ("", original_suffix):
+        raise ValueError(
+            "LLM изменила конечные пробельные символы."
+        )
+
+    # Restore missing boundary whitespace outside XML tags.
+    restored_annotated_text = annotated_text
+
+    if original_prefix and not model_prefix:
+        restored_annotated_text = (
+            original_prefix + restored_annotated_text
+        )
+
+    if original_suffix and not model_suffix:
+        restored_annotated_text += original_suffix
+
     restored_parsed = parse_special_tags(restored_annotated_text)
 
-    # Финальная строгая проверка.
     if restored_parsed["plain_text"] != cleaned_text:
         raise ValueError(
-            "Не удалось восстановить исходный текст. "
-            "Результат не будет сохранён."
+            "После восстановления граничных пробелов "
+            "текст не совпадает с исходным cleaned_text."
         )
 
     return restored_annotated_text, restored_parsed["tags"]
+
+
+def find_annotated_position(
+    annotated_text: str,
+    plain_position: int,
+) -> int:
+    """
+    Convert a plain-text offset into an index inside annotated text.
+
+    Special XML tags have zero width.
+    A closing special tag at the insertion boundary is passed,
+    while an opening tag is not.
+    """
+
+    if plain_position < 0:
+        raise ValueError("Отрицательная позиция вставки.")
+
+    plain_cursor = 0
+    cursor = 0
+
+    while cursor < len(annotated_text):
+
+        match = SPECIAL_TAG_PATTERN.match(
+            annotated_text,
+            cursor,
+        )
+
+        if match:
+            is_closing = bool(match.group(1))
+
+            if plain_cursor == plain_position and not is_closing:
+                return cursor
+
+            cursor = match.end()
+            continue
+
+        if plain_cursor == plain_position:
+            return cursor
+
+        plain_cursor += 1
+        cursor += 1
+
+    if plain_cursor == plain_position:
+        return len(annotated_text)
+
+    raise ValueError(
+        f"Позиция {plain_position} выходит за границы "
+        f"очищенного текста длиной {plain_cursor}."
+    )
+
+
+def restore_foreign_content(
+    cleaned_annotated_text: str,
+    foreign_segments: list[dict[str, Any]],
+    cleaned_text: str,
+) -> str:
+    """
+    Restore foreign segments using their saved insertion positions.
+
+    The insertion positions refer to the plain cleaned text.
+    """
+
+    # Verify that the tagged text still corresponds to cleaned_text.
+    parsed = parse_special_tags(cleaned_annotated_text)
+
+    if parsed["plain_text"] != cleaned_text:
+        raise ValueError(
+            "Нельзя восстановить иностранный контент: "
+            "очищенный размеченный текст не совпадает с cleaned_text."
+        )
+
+    insertions = []
+
+    for segment in foreign_segments:
+        position = segment["insertion_position"]
+
+        if position < 0 or position > len(cleaned_text):
+            raise ValueError(
+                f"Некорректная позиция иностранного сегмента: {position}"
+            )
+
+        # Check saved anchors against the original cleaned text.
+        anchors = get_boundary_anchors(
+            cleaned_text,
+            position,
+        )
+
+        if anchors["left_anchor"] != segment["left_anchor"]:
+            raise ValueError(
+                f"Левый ориентир иностранного сегмента "
+                f"{segment['id']} не совпадает."
+            )
+
+        if anchors["right_anchor"] != segment["right_anchor"]:
+            raise ValueError(
+                f"Правый ориентир иностранного сегмента "
+                f"{segment['id']} не совпадает."
+            )
+
+        insertions.append({
+            "position": position,
+            "id": segment["id"],
+            "markup": (
+                f"{LANG_TIME_OPEN}"
+                f"{segment['text']}"
+                f"{LANG_TIME_CLOSE}"
+            ),
+        })
+
+    # Group insertions at the same position, preserving source order.
+    grouped = {}
+
+    for item in insertions:
+        grouped.setdefault(item["position"], []).append(item)
+
+    indexed_insertions = []
+
+    for position, items in grouped.items():
+        annotated_position = find_annotated_position(
+            cleaned_annotated_text,
+            position,
+        )
+
+        markup = "".join(
+            item["markup"]
+            for item in sorted(items, key=lambda x: x["id"])
+        )
+
+        indexed_insertions.append((
+            annotated_position,
+            markup,
+        ))
+
+    # Insert from right to left to preserve all original indices.
+    result = cleaned_annotated_text
+
+    for position, markup in sorted(
+        indexed_insertions,
+        key=lambda item: item[0],
+        reverse=True,
+    ):
+        result = (
+            result[:position]
+            + markup
+            + result[position:]
+        )
+
+    return result
 
 # ============================================================
 # LLM
@@ -588,60 +792,146 @@ def process_file(
             "'extraction.annotated_text'."
         )
 
-    # 1. Remove foreign-language content.
-    cleaned_text, foreign_segments_removed = remove_foreign_content(
+    # --------------------------------------------------------
+    # 1. Get the original plain text for final validation.
+    # --------------------------------------------------------
+
+    source_parsed = parse_special_tags(source_annotated_text)
+    source_plain_text = source_parsed["plain_text"]
+
+    # --------------------------------------------------------
+    # 2. Remove foreign content and save its positions/anchors.
+    # --------------------------------------------------------
+
+    cleaned_text, foreign_segments = remove_foreign_content(
         source_annotated_text
     )
+
+    foreign_segments_removed = len(foreign_segments)
 
     print(
         f"[PREPROCESSING] Foreign segments removed: "
         f"{foreign_segments_removed}"
     )
-    print(f"[PREPROCESSING] Cleaned text length: {len(cleaned_text)}")
 
-    # 2. Get the tagged transcript.
+    print(
+        f"[PREPROCESSING] Cleaned text length: "
+        f"{len(cleaned_text)}"
+    )
+
+    for segment in foreign_segments:
+        print(
+            f"[FOREIGN {segment['id']}] "
+            f"position={segment['insertion_position']}, "
+            f"left={segment['left_anchor']!r}, "
+            f"right={segment['right_anchor']!r}"
+        )
+
+    # --------------------------------------------------------
+    # 3. Send cleaned text to the LLM.
+    # --------------------------------------------------------
+
     if cleaned_text:
         model_annotated_text = call_special_tags_model(
             client=client,
             cleaned_text=cleaned_text,
             max_retries=max_retries,
         )
+
     else:
-        # No text remains after foreign-content removal.
         model_annotated_text = ""
 
-    # 3. Validate and extract tag positions.
+    # --------------------------------------------------------
+    # 4. Validate LLM output and restore boundary whitespace.
+    # --------------------------------------------------------
+
     if model_annotated_text:
-        model_annotated_text, tag_arrays = validate_model_text(
+        cleaned_annotated_text, _ = validate_model_text(
             cleaned_text=cleaned_text,
             annotated_text=model_annotated_text,
         )
+
     else:
         if cleaned_text:
             raise ValueError(
                 "LLM вернула пустую размеченную транскрипцию."
             )
 
-        tag_arrays = {tag: [] for tag in TAGS}
+        cleaned_annotated_text = ""
 
-    # 4. Calculate tag counters locally.
+    # --------------------------------------------------------
+    # 5. Restore foreign content.
+    # --------------------------------------------------------
+
+    annotated_text = restore_foreign_content(
+        cleaned_annotated_text=cleaned_annotated_text,
+        foreign_segments=foreign_segments,
+        cleaned_text=cleaned_text,
+    )
+
+    # --------------------------------------------------------
+    # 6. Parse the FULL transcript and recalculate positions.
+    # --------------------------------------------------------
+
+    final_parsed = parse_special_tags(annotated_text)
+
+    tag_arrays = final_parsed["tags"]
+    final_plain_text = final_parsed["plain_text"]
+
+    # --------------------------------------------------------
+    # 7. Validate the complete transcript.
+    # --------------------------------------------------------
+
+    if final_plain_text != source_plain_text:
+        raise ValueError(
+            "Восстановленный полный текст не совпадает "
+            "с исходным текстом Node 04.\n"
+            f"Исходная длина: {len(source_plain_text)}\n"
+            f"Итоговая длина: {len(final_plain_text)}"
+        )
+
+    # --------------------------------------------------------
+    # 8. Validate that all foreign segments were restored.
+    # --------------------------------------------------------
+
+    restored_foreign_count = len(
+        list(LANG_TIME_PATTERN.finditer(annotated_text))
+    ) // 2
+
+    if restored_foreign_count != foreign_segments_removed:
+        raise ValueError(
+            "Количество восстановленных иностранных сегментов "
+            "не совпадает с количеством удалённых.\n"
+            f"Удалено: {foreign_segments_removed}\n"
+            f"Восстановлено: {restored_foreign_count}"
+        )
+
+    # --------------------------------------------------------
+    # 9. Calculate tag counters from final positions.
+    # --------------------------------------------------------
+
     special_tags_count = {
         tag: len(tag_arrays[tag])
         for tag in TAGS
     }
 
-    # 5. Build Node 05 output.
+    # --------------------------------------------------------
+    # 10. Build final output.
+    # --------------------------------------------------------
+
     result = {
         "filename": filename,
         "metadata": {
             "source_node": "node_04",
             "foreign_segments_removed": foreign_segments_removed,
+            "foreign_segments_restored": restored_foreign_count,
             "status": "success",
             "special_tags_count": special_tags_count,
         },
         "text": {
             "cleaned_text": cleaned_text,
-            "annotated_text": model_annotated_text,
+            "cleaned_annotated_text": cleaned_annotated_text,
+            "annotated_text": annotated_text,
         },
         "fio": tag_arrays["fio"],
         "name": tag_arrays["name"],
@@ -654,15 +944,19 @@ def process_file(
 
     print(f"[SAVED] {output_path}")
     print(f"[TAGS] {special_tags_count}")
+    print(
+        f"[RESTORATION] "
+        f"{restored_foreign_count}/{foreign_segments_removed}"
+    )
 
     return {
         "filename": filename,
         "status": "success",
         "foreign_segments_removed": foreign_segments_removed,
+        "foreign_segments_restored": restored_foreign_count,
         "special_tags_count": special_tags_count,
         "output_path": str(output_path),
     }
-
 
 # ============================================================
 # BATCH PROCESSING
