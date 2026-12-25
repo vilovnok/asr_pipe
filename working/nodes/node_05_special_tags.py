@@ -471,6 +471,15 @@ def validate_model_text(
     parsed = parse_special_tags(annotated_text)
     reconstructed_text = parsed["plain_text"]
 
+        # Handle empty or whitespace-only text separately.
+    if not cleaned_text.strip():
+        if reconstructed_text != cleaned_text:
+            raise ValueError(
+                "LLM изменила текст, состоящий только из пробельных символов."
+            )
+
+        return annotated_text, parsed["tags"]
+
     # Original boundary whitespace.
     original_prefix = re.match(r"^\s*", cleaned_text).group(0)
     original_suffix = re.search(r"\s*$", cleaned_text).group(0)
@@ -554,9 +563,9 @@ def find_annotated_position(
     """
     Convert a plain-text offset into an index inside annotated text.
 
-    Special XML tags have zero width.
-    A closing special tag at the insertion boundary is passed,
-    while an opening tag is not.
+    Special tags have zero width.
+
+    Foreign content must never be inserted inside a special tag.
     """
 
     if plain_position < 0:
@@ -564,6 +573,7 @@ def find_annotated_position(
 
     plain_cursor = 0
     cursor = 0
+    active_tag = None
 
     while cursor < len(annotated_text):
 
@@ -574,18 +584,47 @@ def find_annotated_position(
 
         if match:
             is_closing = bool(match.group(1))
+            tag = match.group(2)
 
-            if plain_cursor == plain_position and not is_closing:
-                return cursor
+            if not is_closing:
+                if plain_cursor == plain_position:
+                    return cursor
+
+                if active_tag is not None:
+                    raise ValueError(
+                        f"Обнаружен вложенный тег <{tag}>."
+                    )
+
+                active_tag = tag
+
+            else:
+                if active_tag != tag:
+                    raise ValueError(
+                        f"Несовпадающий закрывающий тег </{tag}>."
+                    )
+
+                active_tag = None
 
             cursor = match.end()
             continue
 
         if plain_cursor == plain_position:
+            if active_tag is not None:
+                raise ValueError(
+                    "Позиция восстановления иностранного сегмента "
+                    f"попала внутрь специального тега <{active_tag}>. "
+                    f"Позиция очищенного текста: {plain_position}."
+                )
+
             return cursor
 
         plain_cursor += 1
         cursor += 1
+
+    if active_tag is not None:
+        raise ValueError(
+            f"Не закрыт специальный тег <{active_tag}>."
+        )
 
     if plain_cursor == plain_position:
         return len(annotated_text)
@@ -1176,3 +1215,8 @@ if __name__ == "__main__":
 # python nodes/node_05_special_tags.py \
 #     --input-dir ./results/node_04 \
 #     --output-dir ./results/node_05
+
+# python nodes/node_05_special_tags.py \
+#     --input-dir ./results/node_04 \
+#     --output-dir ./results/node_05 \
+#     --overwrite
