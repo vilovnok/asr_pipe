@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from lingua import LanguageDetectorBuilder
 
 # ============================================================
 # PATHS AND IMPORTS
@@ -43,25 +44,121 @@ DEFAULT_MAX_RETRIES = 5
 
 SPECIAL_TAGS = ("fio", "name", "repeat", "filler", "miss")
 
-OUTPUT_TAGS = (*SPECIAL_TAGS, "lang_time")
+LANG_TIME_PREFIX = "lang_time"
+
+# Minimum requirements for language detection.
+MIN_LANGUAGE_WORDS = 2
+MIN_LANGUAGE_CHARACTERS = 8
+
+# Confidence thresholds.
+MIN_LANGUAGE_CONFIDENCE = 0.20
+MIN_LANGUAGE_CONFIDENCE_GAP = 0.08
 
 LANG_TIME_OPEN = "<lang_time>"
 LANG_TIME_CLOSE = "</lang_time>"
 
-# Exact special-tag syntax.
+
+# ============================================================
+# LANGUAGE DETECTOR
+# ============================================================
+
+language_detector = (
+    LanguageDetectorBuilder
+    .from_all_languages()
+    .with_preloaded_language_models()
+    .build()
+)
+
+
+def detect_language(text: str) -> str:
+    """
+    Detect the language of a complete foreign-language segment.
+
+    Short or ambiguous segments receive the 'und' language code.
+    """
+
+    if not isinstance(text, str):
+        return "und"
+
+    normalized_text = re.sub(r"\s+", " ", text).strip()
+
+    if not normalized_text:
+        return "und"
+
+    words = re.findall(
+        r"[^\W_]+(?:['’][^\W_]+)*",
+        normalized_text,
+        flags=re.UNICODE,
+    )
+
+    # A single word is not sufficient to reliably determine language.
+    if len(words) < MIN_LANGUAGE_WORDS:
+        return "und"
+
+    if len(normalized_text) < MIN_LANGUAGE_CHARACTERS:
+        return "und"
+
+    confidence_values = (
+        language_detector.compute_language_confidence_values(
+            normalized_text
+        )
+    )
+
+    if not confidence_values:
+        return "und"
+
+    confidence_values = sorted(
+        confidence_values,
+        key=lambda item: item.value,
+        reverse=True,
+    )
+
+    best = confidence_values[0]
+
+    second_value = (
+        confidence_values[1].value
+        if len(confidence_values) > 1
+        else 0.0
+    )
+
+    confidence_gap = best.value - second_value
+
+    if best.value < MIN_LANGUAGE_CONFIDENCE:
+        return "und"
+
+    if confidence_gap < MIN_LANGUAGE_CONFIDENCE_GAP:
+        return "und"
+
+    language_code = best.language.iso_code_639_1
+
+    if language_code is None:
+        return "und"
+
+    return language_code.name.lower()
+
+
+# ============================================================
+# MARKUP PATTERNS
+# ============================================================
+
 # Exact special-tag syntax.
 SPECIAL_TAG_PATTERN = re.compile(
     r"<(/?)(fio|name|repeat|filler|miss)>"
 )
 
-# Exact lang_time syntax.
+# Universal Node 04 lang_time syntax.
 LANG_TIME_PATTERN = re.compile(
     r"<(/?)(lang_time)>"
 )
 
+# Language-specific Node 05 syntax.
+LANG_TIME_LANGUAGE_PATTERN = re.compile(
+    r"<(/?)(lang_time_([a-z]{2,3}))>"
+)
+
 # All supported markup tokens.
 ALL_MARKUP_PATTERN = re.compile(
-    r"<(/?)(fio|name|repeat|filler|miss|lang_time)>"
+    r"<(/?)(fio|name|repeat|filler|miss|lang_time(?:_[a-z]{2,3})?)>"
 )
 
 # Detect malformed special tags.
@@ -70,12 +167,11 @@ SPECIAL_TAG_LIKE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# Detect malformed lang_time markers.
+# Detect malformed universal and language-specific lang_time tags.
 LANG_TIME_LIKE_PATTERN = re.compile(
-    r"</?\s*lang_time\b[^>]*>",
+    r"</?\s*lang_time(?:_[a-z0-9_-]+)?\b[^>]*>",
     re.IGNORECASE,
 )
-
 
 # ============================================================
 # JSON HELPERS
@@ -306,18 +402,27 @@ def remove_foreign_content(
 
 def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     """
-    Parse special tags and lang_time markers.
+    Parse special tags and language-specific lang_time markers.
 
     All positions are calculated against the complete plain text,
     including foreign-language content, but excluding XML markers.
+
+    Language-specific output arrays are created dynamically:
+        lang_time_en
+        lang_time_de
+        lang_time_fr
+        lang_time_und
     """
 
     if not isinstance(annotated_text, str):
         raise ValueError("Размеченный текст должен быть строкой.")
 
-    result = {tag: [] for tag in OUTPUT_TAGS}
-    plain_parts = []
+    result = {
+        tag: []
+        for tag in SPECIAL_TAGS
+    }
 
+    plain_parts = []
     plain_position = 0
 
     active_tag = None
@@ -326,6 +431,7 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
 
     inside_foreign_segment = False
     foreign_start = None
+    foreign_tag = None
 
     cursor = 0
 
@@ -338,7 +444,8 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
         if active_tag is not None:
             if inside_foreign_segment:
                 raise ValueError(
-                    "Специальные теги внутри <lang_time> недопустимы."
+                    "Специальные теги внутри иностранного "
+                    "сегмента недопустимы."
                 )
 
             active_parts.append(text_part)
@@ -347,26 +454,41 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
             plain_parts.append(text_part)
             plain_position += len(text_part)
 
-        if tag == "lang_time":
+        if tag == "lang_time" or tag.startswith("lang_time_"):
+
             if not is_closing:
                 if inside_foreign_segment:
                     raise ValueError(
-                        "Обнаружен вложенный <lang_time>."
+                        "Обнаружен вложенный иностранный сегмент."
                     )
 
                 if active_tag is not None:
                     raise ValueError(
-                        "<lang_time> не может находиться внутри "
-                        "специального тега."
+                        "Иностранный сегмент не может находиться "
+                        "внутри специального тега."
                     )
 
                 inside_foreign_segment = True
                 foreign_start = plain_position
+                foreign_tag = tag
 
             else:
                 if not inside_foreign_segment:
                     raise ValueError(
-                        "</lang_time> без открывающего тега."
+                        f"Закрывающий тег </{tag}> "
+                        "без открывающего."
+                    )
+
+                if foreign_tag != tag:
+                    raise ValueError(
+                        f"Несовпадающие языковые теги: "
+                        f"открыт <{foreign_tag}>, закрыт </{tag}>."
+                    )
+
+                if foreign_start is None:
+                    raise ValueError(
+                        "Не удалось определить начало "
+                        "иностранного сегмента."
                     )
 
                 foreign_text = text_part
@@ -376,7 +498,9 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
                         "Обнаружен пустой иностранный сегмент."
                     )
 
-                result["lang_time"].append({
+                result.setdefault(tag, [])
+
+                result[tag].append({
                     "text": foreign_text,
                     "position": {
                         "start": foreign_start,
@@ -386,11 +510,14 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
 
                 inside_foreign_segment = False
                 foreign_start = None
+                foreign_tag = None
 
         else:
+
             if inside_foreign_segment:
                 raise ValueError(
-                    "Специальный тег обнаружен внутри иностранного сегмента."
+                    "Специальный тег обнаружен внутри "
+                    "иностранного сегмента."
                 )
 
             if not is_closing:
@@ -407,13 +534,14 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
             else:
                 if active_tag is None:
                     raise ValueError(
-                        f"Закрывающий тег </{tag}> без открывающего."
+                        f"Закрывающий тег </{tag}> "
+                        "без открывающего."
                     )
 
                 if active_tag != tag:
                     raise ValueError(
-                        f"Несовпадающие теги: открыт <{active_tag}>, "
-                        f"закрыт </{tag}>."
+                        f"Несовпадающие теги: открыт "
+                        f"<{active_tag}>, закрыт </{tag}>."
                     )
 
                 fragment_text = "".join(active_parts)
@@ -446,14 +574,16 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     for malformed in SPECIAL_TAG_LIKE_PATTERN.finditer(annotated_text):
         if SPECIAL_TAG_PATTERN.fullmatch(malformed.group(0)) is None:
             raise ValueError(
-                f"Некорректный специальный тег: {malformed.group(0)}"
+                f"Некорректный специальный тег: "
+                f"{malformed.group(0)}"
             )
 
     # Check malformed lang_time markers.
     for malformed in LANG_TIME_LIKE_PATTERN.finditer(annotated_text):
-        if LANG_TIME_PATTERN.fullmatch(malformed.group(0)) is None:
+        if ALL_MARKUP_PATTERN.fullmatch(malformed.group(0)) is None:
             raise ValueError(
-                f"Некорректный lang_time тег: {malformed.group(0)}"
+                f"Некорректный языковой тег: "
+                f"{malformed.group(0)}"
             )
 
     if active_tag is not None:
@@ -463,7 +593,7 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
 
     if inside_foreign_segment:
         raise ValueError(
-            "Не закрыт тег <lang_time>."
+            f"Не закрыт иностранный тег <{foreign_tag}>."
         )
 
     remaining = annotated_text[cursor:]
@@ -661,12 +791,14 @@ def restore_foreign_content(
     cleaned_text: str,
 ) -> str:
     """
-    Restore foreign segments using their saved insertion positions.
+    Restore foreign segments using saved insertion positions.
 
-    The insertion positions refer to the plain cleaned text.
+    Each segment receives a language-specific tag:
+        <lang_time_en>...</lang_time_en>
+        <lang_time_de>...</lang_time_de>
+        <lang_time_und>...</lang_time_und>
     """
 
-    # Verify that the tagged text still corresponds to cleaned_text.
     parsed = parse_special_tags(cleaned_annotated_text)
 
     if parsed["plain_text"] != cleaned_text:
@@ -703,13 +835,26 @@ def restore_foreign_content(
                 f"{segment['id']} не совпадает."
             )
 
+        # Detect language of the complete foreign segment.
+        language_code = detect_language(segment["text"])
+
+        language_tag = f"lang_time_{language_code}"
+
+        segment["language"] = language_code
+        segment["language_tag"] = language_tag
+
+        print(
+            f"[LANGUAGE {segment['id']}] "
+            f"{language_code}: {segment['text'][:80]!r}"
+        )
+
         insertions.append({
             "position": position,
             "id": segment["id"],
             "markup": (
-                f"{LANG_TIME_OPEN}"
+                f"<{language_tag}>"
                 f"{segment['text']}"
-                f"{LANG_TIME_CLOSE}"
+                f"</{language_tag}>"
             ),
         })
 
@@ -946,9 +1091,11 @@ def process_file(
     # 8. Validate that all foreign segments were restored.
     # --------------------------------------------------------
 
-    restored_foreign_count = len(
-        list(LANG_TIME_PATTERN.finditer(annotated_text))
-    ) // 2
+    restored_foreign_count = sum(
+        len(values)
+        for tag, values in tag_arrays.items()
+        if tag.startswith("lang_time_")
+    )
 
     if restored_foreign_count != foreign_segments_removed:
         raise ValueError(
@@ -963,8 +1110,8 @@ def process_file(
     # --------------------------------------------------------
 
     special_tags_count = {
-        tag: len(tag_arrays[tag])
-        for tag in OUTPUT_TAGS
+        tag: len(values)
+        for tag, values in tag_arrays.items()
     }
 
     # --------------------------------------------------------
@@ -990,8 +1137,12 @@ def process_file(
         "repeat": tag_arrays["repeat"],
         "filler": tag_arrays["filler"],
         "miss": tag_arrays["miss"],
-        "lang_time": tag_arrays["lang_time"],
     }
+
+    # Dynamically add language-specific arrays.
+    for tag, values in tag_arrays.items():
+        if tag.startswith("lang_time_"):
+            result[tag] = values
 
     write_json(output_path, result)
 
