@@ -38,7 +38,7 @@ SPECIAL_TAGS = (
     "miss",
 )
 
-LANG_TIME_IOU_THRESHOLD = 0.8
+LANG_TIME_IOU_THRESHOLD = 0.9
 
 # ============================================================
 # JSON
