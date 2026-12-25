@@ -785,25 +785,54 @@ def add_audio_positions_to_language_tags(
     Audio positions are copied from the original Node 04 segments.
     """
 
+    print("\n[AUDIO TRANSFER] Starting audio transfer...")
+
+    print(
+        f"[AUDIO TRANSFER] Source foreign segments: "
+        f"{len(foreign_segments)}"
+    )
+
     # Build queues by normalized text.
-    # This preserves one-to-one matching for duplicate texts.
     audio_queues = defaultdict(deque)
 
-    for segment in foreign_segments:
+    for index, segment in enumerate(foreign_segments):
+
+        audio = segment.get("audio")
+
+        print(
+            f"[AUDIO SOURCE {index}] "
+            f"id={segment.get('id')}, "
+            f"audio={audio}"
+        )
+
+        if not isinstance(audio, dict):
+            raise ValueError(
+                f"В foreign_segments[{index}] отсутствует audio."
+            )
+
         normalized_text = normalize_segment_text(
             segment.get("text", "")
         )
 
         audio_queues[normalized_text].append({
-            "audio": segment["audio"],
+            "audio": audio,
             "node_04_id": segment.get("node_04_id"),
         })
 
+    transferred = 0
+
     for tag, values in tag_arrays.items():
+
         if not tag.startswith("lang_time_"):
             continue
 
-        for item in values:
+        print(
+            f"[AUDIO TRANSFER] Processing {tag}: "
+            f"{len(values)} segments"
+        )
+
+        for index, item in enumerate(values):
+
             normalized_text = normalize_segment_text(
                 item.get("text", "")
             )
@@ -815,15 +844,24 @@ def add_audio_positions_to_language_tags(
                     "Не удалось перенести audio-позиции "
                     "в языковой тег Node 05.\n"
                     f"Tag: {tag}\n"
+                    f"Index: {index}\n"
                     f"Text: {item.get('text', '')[:200]!r}"
                 )
 
             source = queue.popleft()
 
             item["audio"] = source["audio"]
-
-            # Keep the original Node 04 segment ID for traceability.
             item["node_04_id"] = source["node_04_id"]
+
+            transferred += 1
+
+            print(
+                f"[AUDIO TRANSFERRED] "
+                f"{tag}[{index}] "
+                f"audio.start={item['audio']['start']}, "
+                f"audio.finish={item['audio']['finish']}, "
+                f"node_04_id={item['node_04_id']}"
+            )
 
     remaining = sum(
         len(queue)
@@ -836,6 +874,10 @@ def add_audio_positions_to_language_tags(
             f"в языковые теги Node 05. Осталось: {remaining}."
         )
 
+    print(
+        f"[AUDIO TRANSFER] Successfully transferred: "
+        f"{transferred}"
+    )
 
 
 def validate_model_text(
@@ -1316,6 +1358,24 @@ def process_file(
         tag_arrays=tag_arrays,
         foreign_segments=foreign_segments,
     )
+    for tag, values in tag_arrays.items():
+        if not tag.startswith("lang_time_"):
+            continue
+
+        for index, item in enumerate(values):
+            print(
+                f"[FINAL CHECK] "
+                f"{tag}[{index}]: "
+                f"position={item.get('position')}, "
+                f"audio={item.get('audio')}, "
+                f"node_04_id={item.get('node_04_id')}"
+            )
+
+            if "audio" not in item:
+                raise ValueError(
+                    f"В итоговом сегменте {tag}[{index}] "
+                    "отсутствует поле audio."
+                )
 
     # --------------------------------------------------------
     # 7. Validate the complete transcript.
