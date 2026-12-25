@@ -41,7 +41,9 @@ DEFAULT_TEMPERATURE = 0.1
 
 DEFAULT_MAX_RETRIES = 5
 
-TAGS = ("fio", "name", "repeat", "filler", "miss")
+SPECIAL_TAGS = ("fio", "name", "repeat", "filler", "miss")
+
+OUTPUT_TAGS = (*SPECIAL_TAGS, "lang_time")
 
 LANG_TIME_OPEN = "<lang_time>"
 LANG_TIME_CLOSE = "</lang_time>"
@@ -313,7 +315,7 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     if not isinstance(annotated_text, str):
         raise ValueError("Размеченный текст должен быть строкой.")
 
-    result = {tag: [] for tag in TAGS}
+    result = {tag: [] for tag in OUTPUT_TAGS}
     plain_parts = []
 
     plain_position = 0
@@ -323,6 +325,7 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
     active_parts = []
 
     inside_foreign_segment = False
+    foreign_start = None
 
     cursor = 0
 
@@ -358,6 +361,7 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
                     )
 
                 inside_foreign_segment = True
+                foreign_start = plain_position
 
             else:
                 if not inside_foreign_segment:
@@ -365,7 +369,23 @@ def parse_special_tags(annotated_text: str) -> dict[str, Any]:
                         "</lang_time> без открывающего тега."
                     )
 
+                foreign_text = text_part
+
+                if not foreign_text:
+                    raise ValueError(
+                        "Обнаружен пустой иностранный сегмент."
+                    )
+
+                result["lang_time"].append({
+                    "text": foreign_text,
+                    "position": {
+                        "start": foreign_start,
+                        "finish": plain_position,
+                    },
+                })
+
                 inside_foreign_segment = False
+                foreign_start = None
 
         else:
             if inside_foreign_segment:
@@ -889,24 +909,6 @@ def process_file(
         )
 
     else:
-        # model_annotated_text = ""
-
-    # --------------------------------------------------------
-    # 4. Validate LLM output and restore boundary whitespace.
-    # --------------------------------------------------------
-
-    # if model_annotated_text:
-    #     cleaned_annotated_text, _ = validate_model_text(
-    #         cleaned_text=cleaned_text,
-    #         annotated_text=model_annotated_text,
-    #     )
-
-    # else:
-    #     if cleaned_text:
-    #         raise ValueError(
-    #             "LLM вернула пустую размеченную транскрипцию."
-    #         )
-
         cleaned_annotated_text = ""
 
     # --------------------------------------------------------
@@ -962,7 +964,7 @@ def process_file(
 
     special_tags_count = {
         tag: len(tag_arrays[tag])
-        for tag in TAGS
+        for tag in OUTPUT_TAGS
     }
 
     # --------------------------------------------------------
@@ -988,6 +990,7 @@ def process_file(
         "repeat": tag_arrays["repeat"],
         "filler": tag_arrays["filler"],
         "miss": tag_arrays["miss"],
+        "lang_time": tag_arrays["lang_time"],
     }
 
     write_json(output_path, result)
