@@ -38,9 +38,9 @@ DEFAULT_OUTPUT_DIR = "./results/node_05"
 
 DEFAULT_PROVIDER = "direct"
 DEFAULT_MODEL = "GigaChat-4-708B-A41B"
-DEFAULT_TEMPERATURE = 0.1
+DEFAULT_TEMPERATURE = 0.05
 
-DEFAULT_MAX_RETRIES = 5
+DEFAULT_MAX_RETRIES = 7
 
 SPECIAL_TAGS = ("fio", "name", "repeat", "filler", "miss")
 
