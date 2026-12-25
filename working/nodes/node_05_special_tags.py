@@ -743,9 +743,9 @@ def call_special_tags_model(
     max_retries: int = DEFAULT_MAX_RETRIES,
 ) -> str:
     """
-    Call the existing special-tags system prompt.
+    Call the special-tags model and validate every response.
 
-    The model must return a JSON object with exactly one field: text.
+    Retry both invalid JSON and modifications of the original text.
     """
 
     if not cleaned_text:
@@ -766,7 +766,15 @@ def call_special_tags_model(
 
             parsed = extract_model_json(response)
 
-            return parsed["text"]
+            # Validate text preservation immediately.
+            validated_text, _ = validate_model_text(
+                cleaned_text=cleaned_text,
+                annotated_text=parsed["text"],
+            )
+
+            print("[LLM] Response validated successfully.")
+
+            return validated_text
 
         except Exception as error:
             last_error = error
@@ -778,14 +786,17 @@ def call_special_tags_model(
 
             if attempt < max_retries:
                 delay = min(2 ** attempt, 16)
-                print(f"[LLM] Retry in {delay} seconds...")
+
+                print(
+                    f"[LLM] Retrying in {delay} seconds..."
+                )
+
                 time.sleep(delay)
 
     raise RuntimeError(
         f"Не удалось получить корректную разметку после "
-        f"{max_retries} попыток: {last_error}"
+        f"{max_retries} попыток. Последняя ошибка: {last_error}"
     )
-
 
 # ============================================================
 # FILE PROCESSING
@@ -871,30 +882,30 @@ def process_file(
     # --------------------------------------------------------
 
     if cleaned_text:
-        model_annotated_text = call_special_tags_model(
+        cleaned_annotated_text = call_special_tags_model(
             client=client,
             cleaned_text=cleaned_text,
             max_retries=max_retries,
         )
 
     else:
-        model_annotated_text = ""
+        # model_annotated_text = ""
 
     # --------------------------------------------------------
     # 4. Validate LLM output and restore boundary whitespace.
     # --------------------------------------------------------
 
-    if model_annotated_text:
-        cleaned_annotated_text, _ = validate_model_text(
-            cleaned_text=cleaned_text,
-            annotated_text=model_annotated_text,
-        )
+    # if model_annotated_text:
+    #     cleaned_annotated_text, _ = validate_model_text(
+    #         cleaned_text=cleaned_text,
+    #         annotated_text=model_annotated_text,
+    #     )
 
-    else:
-        if cleaned_text:
-            raise ValueError(
-                "LLM вернула пустую размеченную транскрипцию."
-            )
+    # else:
+    #     if cleaned_text:
+    #         raise ValueError(
+    #             "LLM вернула пустую размеченную транскрипцию."
+    #         )
 
         cleaned_annotated_text = ""
 
