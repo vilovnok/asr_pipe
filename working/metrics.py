@@ -92,19 +92,22 @@ def normalize_text(text: str) -> str:
 
 def normalize_tag(tag: str) -> str:
     """
-    Normalize Golden language tag names to Node 05 names.
+    Normalize all language-specific tags to one common tag.
 
-    Golden:     time_lang_en
-    Prediction: lang_time_en
-
-    Both become: lang_time_en
+    Examples:
+        time_lang_en -> lang_time
+        lang_time_en -> lang_time
+        lang_time_de -> lang_time
+        lang_time_und -> lang_time
     """
 
     if tag.startswith("time_lang_"):
-        return "lang_time_" + tag[len("time_lang_"):]
+        return "lang_time"
+
+    if tag.startswith("lang_time_"):
+        return "lang_time"
 
     return tag
-
 
 # ============================================================
 # ANNOTATION EXTRACTION
