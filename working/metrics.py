@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter
 from pathlib import Path
@@ -37,6 +38,7 @@ SPECIAL_TAGS = (
     "miss",
 )
 
+LANG_TIME_IOU_THRESHOLD = 0.5
 
 # ============================================================
 # JSON
@@ -115,15 +117,24 @@ def normalize_tag(tag: str) -> str:
 
 def extract_annotations(
     result: dict[str, Any],
-) -> dict[str, Counter]:
+) -> tuple[dict[str, Counter], list[dict[str, Any]], int]:
     """
-    Extract annotations grouped by tag.
+    Extract annotations.
 
-    Each tag contains a Counter of normalized text occurrences.
-    Positions are intentionally ignored.
+    Special tags:
+        Compare by normalized text.
+
+    Language segments:
+        Compare by character-position IoU.
+        Language codes are ignored.
+
+    Invalid language-segment positions are excluded from evaluation
+    and returned as a separate count.
     """
 
     annotations: dict[str, Counter] = {}
+    lang_time_segments: list[dict[str, Any]] = []
+    invalid_lang_time_positions = 0
 
     for raw_tag, values in result.items():
 
@@ -138,6 +149,49 @@ def extract_annotations(
         if not isinstance(values, list):
             continue
 
+        # Foreign-language segments
+        if tag == "lang_time":
+
+            for item in values:
+
+                if not isinstance(item, dict):
+                    invalid_lang_time_positions += 1
+                    continue
+
+                position = item.get("position")
+
+                if not isinstance(position, dict):
+                    invalid_lang_time_positions += 1
+                    continue
+
+                start = position.get("start")
+                finish = position.get("finish")
+
+                valid_number_types = (int, float)
+
+                valid_position = (
+                    isinstance(start, valid_number_types)
+                    and not isinstance(start, bool)
+                    and isinstance(finish, valid_number_types)
+                    and not isinstance(finish, bool)
+                    and math.isfinite(start)
+                    and math.isfinite(finish)
+                    and start >= 0
+                    and finish > start
+                )
+
+                if not valid_position:
+                    invalid_lang_time_positions += 1
+                    continue
+
+                lang_time_segments.append({
+                    "start": start,
+                    "finish": finish,
+                })
+
+            continue
+
+        # Ordinary special tags
         counter = annotations.setdefault(tag, Counter())
 
         for item in values:
@@ -155,8 +209,126 @@ def extract_annotations(
             if normalized:
                 counter[normalized] += 1
 
-    return annotations
+    return annotations, lang_time_segments, invalid_lang_time_positions
 
+
+def calculate_iou(
+    reference: dict[str, Any],
+    hypothesis: dict[str, Any],
+) -> float:
+    """
+    Calculate Intersection over Union for two character intervals.
+    """
+
+    intersection = max(
+        0,
+        min(reference["finish"], hypothesis["finish"])
+        - max(reference["start"], hypothesis["start"])
+    )
+
+    union = (
+        max(reference["finish"], hypothesis["finish"])
+        - min(reference["start"], hypothesis["start"])
+    )
+
+    if union <= 0:
+        return 0.0
+
+    return intersection / union
+
+
+def calculate_lang_time_metrics(
+    reference: list[dict[str, Any]],
+    hypothesis: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    Match foreign-language segments using IoU.
+
+    Language codes and segment text are ignored.
+
+    Matching is one-to-one:
+    one Golden segment can match only one Prediction segment.
+    """
+
+    candidates = []
+
+    for ref_index, ref in enumerate(reference):
+
+        if ref["start"] is None:
+            continue
+
+        for hyp_index, hyp in enumerate(hypothesis):
+
+            if hyp["start"] is None:
+                continue
+
+            iou = calculate_iou(ref, hyp)
+
+            if iou >= LANG_TIME_IOU_THRESHOLD:
+                candidates.append({
+                    "ref_index": ref_index,
+                    "hyp_index": hyp_index,
+                    "iou": iou,
+                })
+
+    # Prefer matches with the highest IoU.
+    candidates.sort(
+        key=lambda item: item["iou"],
+        reverse=True,
+    )
+
+    matched_reference = set()
+    matched_hypothesis = set()
+    matches = []
+
+    for candidate in candidates:
+
+        ref_index = candidate["ref_index"]
+        hyp_index = candidate["hyp_index"]
+
+        if ref_index in matched_reference:
+            continue
+
+        if hyp_index in matched_hypothesis:
+            continue
+
+        matched_reference.add(ref_index)
+        matched_hypothesis.add(hyp_index)
+
+        matches.append({
+            "reference_index": ref_index,
+            "prediction_index": hyp_index,
+            "iou": candidate["iou"],
+        })
+
+    tp = len(matches)
+    fp = len(hypothesis) - tp
+    fn = len(reference) - tp
+
+    precision = tp / (tp + fp) if tp + fp > 0 else None
+    recall = tp / (tp + fn) if tp + fn > 0 else None
+
+    if precision is not None and recall is not None:
+        f1 = (
+            2 * precision * recall / (precision + recall)
+            if precision + recall > 0
+            else 0.0
+        )
+    else:
+        f1 = None
+
+    return {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "golden_count": len(reference),
+        "prediction_count": len(hypothesis),
+        "iou_threshold": LANG_TIME_IOU_THRESHOLD,
+        "matches": matches,
+    }
 
 # ============================================================
 # METRICS
@@ -289,14 +461,26 @@ def load_prediction(
 # PROCESSING
 # ============================================================
 
+
 def process_data(data: list[dict[str, Any]]) -> dict[str, Any]:
 
     files = []
     skipped = []
 
-    # Global counters
-    global_reference: dict[str, Counter] = {}
-    global_prediction: dict[str, Counter] = {}
+    # Global TP/FP/FN counters for ordinary special tags.
+    # Annotations are compared within each file before aggregation.
+    global_tag_counts: dict[str, dict[str, int]] = {}
+
+    # Global lang_time counts are aggregated from file-level matches.
+    global_lang_time_tp = 0
+    global_lang_time_fp = 0
+    global_lang_time_fn = 0
+
+    global_golden_lang_time_count = 0
+    global_prediction_lang_time_count = 0
+
+    invalid_golden_lang_time_positions = 0
+    invalid_prediction_lang_time_positions = 0
 
     evaluated_files = 0
     missing_predictions = 0
@@ -327,33 +511,47 @@ def process_data(data: list[dict[str, Any]]) -> dict[str, Any]:
             })
             continue
 
-        # ----------------------------------------------------
         # 1. Golden annotations
-        # ----------------------------------------------------
+        (
+            reference,
+            reference_lang_time,
+            invalid_reference_lang_time,
+        ) = extract_annotations(gt_result)
 
-        reference = extract_annotations(gt_result)
+        invalid_golden_lang_time_positions += (
+            invalid_reference_lang_time
+        )
 
-        # ----------------------------------------------------
         # 2. Node 05 prediction
-        # ----------------------------------------------------
-
         prediction_data, error = load_prediction(file_name)
 
         if prediction_data is None:
+
             missing_predictions += 1
+
             prediction = {}
+            prediction_lang_time = []
+            invalid_prediction_lang_time = 0
+
             prediction_status = "missing"
             prediction_error = error
 
         else:
-            prediction = extract_annotations(prediction_data)
+
+            (
+                prediction,
+                prediction_lang_time,
+                invalid_prediction_lang_time,
+            ) = extract_annotations(prediction_data)
+
             prediction_status = "found"
             prediction_error = None
 
-        # ----------------------------------------------------
-        # 3. Collect all tag types
-        # ----------------------------------------------------
+        invalid_prediction_lang_time_positions += (
+            invalid_prediction_lang_time
+        )
 
+        # 3. Ordinary special-tag metrics
         all_tags = (
             set(SPECIAL_TAGS)
             | set(reference)
@@ -374,14 +572,35 @@ def process_data(data: list[dict[str, Any]]) -> dict[str, Any]:
 
             file_tag_metrics[tag] = metrics
 
-            global_reference.setdefault(tag, Counter()).update(
-                ref_counter
+            # Aggregate counts, not annotations. This prevents
+            # matches between annotations from different files.
+            counts = global_tag_counts.setdefault(
+                tag,
+                {"tp": 0, "fp": 0, "fn": 0},
             )
 
-            global_prediction.setdefault(tag, Counter()).update(
-                hyp_counter
-            )
+            counts["tp"] += metrics["tp"]
+            counts["fp"] += metrics["fp"]
+            counts["fn"] += metrics["fn"]
 
+        # 4. lang_time metrics using file-level IoU
+        lang_time_metrics = calculate_lang_time_metrics(
+            reference_lang_time,
+            prediction_lang_time,
+        )
+
+        file_tag_metrics["lang_time"] = lang_time_metrics
+
+        # Aggregate file-level TP/FP/FN. Character positions from
+        # different files must never be compared with each other.
+        global_lang_time_tp += lang_time_metrics["tp"]
+        global_lang_time_fp += lang_time_metrics["fp"]
+        global_lang_time_fn += lang_time_metrics["fn"]
+
+        global_golden_lang_time_count += len(reference_lang_time)
+        global_prediction_lang_time_count += len(prediction_lang_time)
+
+        # 5. File-level overall metrics
         files.append({
             "file_name": file_name,
             "prediction_status": prediction_status,
@@ -392,31 +611,79 @@ def process_data(data: list[dict[str, Any]]) -> dict[str, Any]:
 
         evaluated_files += 1
 
-    # --------------------------------------------------------
-    # 4. Global metrics
-    # --------------------------------------------------------
-
-    all_tags = (
-        set(SPECIAL_TAGS)
-        | set(global_reference)
-        | set(global_prediction)
-    )
-
+    # 6. Global metrics
     global_tag_metrics = {}
+
+    # Ordinary special tags: aggregate per-file TP/FP/FN.
+    all_tags = set(SPECIAL_TAGS) | set(global_tag_counts)
 
     for tag in sorted(all_tags):
 
-        global_tag_metrics[tag] = calculate_tag_metrics(
-            global_reference.get(tag, Counter()),
-            global_prediction.get(tag, Counter()),
+        counts = global_tag_counts.get(
+            tag,
+            {"tp": 0, "fp": 0, "fn": 0},
         )
 
+        tp = counts["tp"]
+        fp = counts["fp"]
+        fn = counts["fn"]
+
+        precision = tp / (tp + fp) if tp + fp > 0 else None
+        recall = tp / (tp + fn) if tp + fn > 0 else None
+
+        if precision is not None and recall is not None:
+            f1 = (
+                2 * precision * recall / (precision + recall)
+                if precision + recall > 0
+                else 0.0
+            )
+        else:
+            f1 = None
+
+        global_tag_metrics[tag] = {
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
+            "golden_count": tp + fn,
+            "prediction_count": tp + fp,
+        }
+
+    # lang_time: aggregate only the file-level IoU results.
+    tp = global_lang_time_tp
+    fp = global_lang_time_fp
+    fn = global_lang_time_fn
+
+    precision = tp / (tp + fp) if tp + fp > 0 else None
+    recall = tp / (tp + fn) if tp + fn > 0 else None
+
+    if precision is not None and recall is not None:
+        f1 = (
+            2 * precision * recall / (precision + recall)
+            if precision + recall > 0
+            else 0.0
+        )
+    else:
+        f1 = None
+
+    global_tag_metrics["lang_time"] = {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "golden_count": global_golden_lang_time_count,
+        "prediction_count": global_prediction_lang_time_count,
+        "iou_threshold": LANG_TIME_IOU_THRESHOLD,
+    }
+
+    # Overall micro-average, including lang_time.
     overall = calculate_overall_metrics(global_tag_metrics)
 
-    # --------------------------------------------------------
-    # 5. Extra prediction files
-    # --------------------------------------------------------
-
+    # 7. Extra prediction files
     prediction_filenames = {
         path.stem
         for path in PREDICTIONS_DIR.glob("*.json")
@@ -426,12 +693,23 @@ def process_data(data: list[dict[str, Any]]) -> dict[str, Any]:
         prediction_filenames - golden_filenames
     )
 
+    # 8. Final report
     return {
         "settings": {
-            "matching": "tag_type_and_normalized_text",
-            "positions_used": False,
+            "matching": {
+                "special_tags": "tag_type_and_normalized_text",
+                "lang_time": "character_position_iou",
+            },
+            "positions_used": {
+                "special_tags": False,
+                "lang_time": True,
+            },
+            "lang_time_iou_threshold": LANG_TIME_IOU_THRESHOLD,
+            "lang_time_language_codes_ignored": True,
             "remove_punctuation": REMOVE_PUNCTUATION,
             "duplicate_occurrences": "counted",
+            "global_aggregation": "sum_file_level_tp_fp_fn",
+            "invalid_lang_time_positions": "excluded_from_metrics",
         },
         "summary": {
             "golden_records": len(data),
@@ -439,6 +717,14 @@ def process_data(data: list[dict[str, Any]]) -> dict[str, Any]:
             "missing_predictions": missing_predictions,
             "skipped_records": len(skipped),
             "extra_prediction_files": len(extra_predictions),
+            "golden_lang_time_segments": global_golden_lang_time_count,
+            "prediction_lang_time_segments": global_prediction_lang_time_count,
+            "invalid_golden_lang_time_positions": (
+                invalid_golden_lang_time_positions
+            ),
+            "invalid_prediction_lang_time_positions": (
+                invalid_prediction_lang_time_positions
+            ),
         },
         "overall": overall,
         "tags": global_tag_metrics,
