@@ -742,7 +742,7 @@ def format_metric(value: float | None) -> str:
     if value is None:
         return "N/A"
 
-    return f"{value:.4f} ({value * 100:.2f}%)"
+    return f"{value:.4f}"
 
 
 def print_report(report: dict[str, Any]) -> None:
